@@ -262,7 +262,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 /* סדר שורשי הספרים כפי שמוגדר באריזת ספריית אוצריא (מקור מאוחר דורס מוקדם) */
 const ROOTS=['Ben-YehudaToOtzaria/ספרים/אוצריא','DictaToOtzaria/ערוך/ספרים/אוצריא','OnYourWayToOtzaria/ספרים/אוצריא','OraytaToOtzaria/ספרים/אוצריא','tashmaToOtzaria/ספרים/אוצריא','sefariaToOtzaria/sefaria_export/ספרים/אוצריא','sefariaToOtzaria/sefaria_api/ספרים/אוצריא','MoreBooks/ספרים/אוצריא','KSK/ספרים/אוצריא','wikiJewishBooksToOtzaria/ספרים/אוצריא','wikisourceToOtzaria/ספרים/אוצריא','ToratEmetToOtzaria/ספרים/אוצריא','pninimToOtzaria/ספרים/אוצריא','National-LibraryToOtzaria/ספרים/אוצריא','yam-HaHachmaToOtzaria/ספרים/אוצריא','BeitAharonVeYisraelToOtzaria/ספרים/אוצריא'];
-const S=Object.assign({fs:21,theme:'auto',font:'serif',nik:0,swipe:1,resume:true,repo:{owner:'Otzaria',repo:'otzaria-library',branch:'main'},pos:{},last:null,lastBackup:0,hist:[],shist:[],seen:{},mirror:true,sef:false},JSON.parse(localStorage.getItem('oz2_s')||'{}'));
+const S=Object.assign({fs:21,theme:'auto',font:'serif',nik:0,swipe:1,resume:true,repo:{owner:'Otzaria',repo:'otzaria-library',branch:'main'},pos:{},last:null,lastBackup:0,hist:[],shist:[],seen:{},mirror:true,sef:false,allLinks:false,excl:[]},JSON.parse(localStorage.getItem('oz2_s')||'{}'));
 const saveS=()=>localStorage.setItem('oz2_s',JSON.stringify(S));
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -291,6 +291,8 @@ const base=s=>stripTags(s).replace(NIKG,'');
 const norm=s=>base(s).replace(/[״"׳'.,:;()\[\]]/g,'').replace(/\s+/g,' ').trim();
 const nikView=s=>S.nik===2?s.replace(NIKG,''):S.nik===1?s.replace(TEAM,''):s;
 function lineHTML(raw){const h=/^\s*<h([1-6])[^>]*>([\s\S]*?)<\/h\1>\s*$/i.exec(raw);let s=h?h[2]:raw;
+ /* מסירים תגיות לא מוכרות (כמו span) ומפענחים ישויות (&nbsp; &thinsp;) לפני ההצגה */
+ s=s.replace(/<(?!\/?(b|i|u|big|small|sup|sub|strong|em|br)\b)[^>]*>/gi,'').replace(/&(nbsp|thinsp|ensp|emsp|zwj|zwnj|lrm|rlm|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/gi,(m,k)=>{k=k.toLowerCase();return k[0]==='#'?String.fromCodePoint(k[1]==='x'?parseInt(k.slice(2),16):+k.slice(1)):{nbsp:'\u00a0',thinsp:'\u2009',ensp:'\u2002',emsp:'\u2003',zwj:'\u200d',zwnj:'\u200c',lrm:'\u200e',rlm:'\u200f',amp:'&',lt:'<',gt:'>',quot:'"'}[k];});
  s=esc(s).replace(/&lt;(\/?)(b|i|u|big|small|sup|sub|strong|em)&gt;/gi,'<$1$2>').replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/&lt;\/?[a-z][^&]*?&gt;/gi,'');
  return{h:h?+h[1]:0,html:nikView(s)};}
 const titleFromPath=p=>p.split('/').pop().replace(/\.txt$/i,'');
@@ -368,7 +370,7 @@ class Pane{
  async open(id,line,flash){const m=metaOf(id),t=await dget('texts',id);if(!m||!t){toast('הספר לא נמצא במכשיר');return false;}
   this.savePos();this.book=m;this.lines=t.text.split(/\r?\n/);this.el.querySelector('.tt').textContent=m.title;
   this.notes=await byBook('notes',id);const lk=await dget('links',id);this.links=new Map();
-  if(lk)for(const x of lk.items){const a=this.links.get(x.i1)||[];a.push(x);this.links.set(x.i1,a);}
+  this.noTypes=!!lk&&!lk.items.some(x=>x.type);if(lk)for(const x of lk.items){const a=this.links.get(x.i1)||[];a.push(x);this.links.set(x.i1,a);}
   this.render();const tgt=line!=null?line:(S.pos[id]||0);requestAnimationFrame(()=>this.goLine(tgt,!!flash));
   if(this.n===1){S.last=id;S.hist=[id,...S.hist.filter(x=>x!==id)].slice(0,15);saveS();}
   if(this.fin.value)this.doFind();return true;}
@@ -387,6 +389,8 @@ class Pane{
   if(this.filled.size>24){const c=Math.floor(this.curLine()/150);for(const j of[...this.filled].sort((a,z)=>Math.abs(z-c)-Math.abs(a-c))){if(this.filled.size<=24)break;if(Math.abs(j-c)<4||j===k)continue;
    const bb=this.blks[j];bb.style.height=bb.offsetHeight+'px';bb.innerHTML='';this.filled.delete(j);for(let i=j*150;i<Math.min(this.lines.length,(j+1)*150);i++)this.els[i]=null;}}}
  le(i){return this.els[i]||null;}
+ /* מפרש ישיר: לפי סוג הקישור בקובץ אוצריא. ספר שאין בו סימון סוג בכלל — כל הקישורים נחשבים מפרשים */
+ isDirect(x){return this.noTypes||/commentary|targum|מפרש|פירוש|תרגום/i.test(x.type||'');}
  decor(i){const el=this.le(i);if(!el)return;const L=lineHTML(this.lines[i]);el.innerHTML=L.html||'&nbsp;';el.classList.remove('hl1','hl2','hl3','hl4');
   const ns=this.notes.filter(n=>n.line===i);const rs=[];
   for(const n of ns){if(n.range){const c=(n.color?'r'+n.color:'')+(n.note?' nu':'');if(c.trim())rs.push({s:n.range.s,e:n.range.e,cls:c.trim()});}else if(n.color)el.classList.add('hl'+n.color);}
@@ -394,7 +398,7 @@ class Pane{
   if(this.fq&&this.findSet&&this.findSet.has(i)){const b=base(this.lines[i]);let p=0,k;while((k=b.indexOf(this.fq,p))>-1){rs.push({s:k,e:k+this.fq.length,cls:'fm'});p=k+this.fq.length;}}
   wrapRanges(el,rs);
   if(ns.some(n=>n.note&&!n.range)||ns.some(n=>n.note&&n.range&&!n.color)){const s=document.createElement('span');s.className='nb';s.dataset.nb='1';s.innerHTML=ico('note')+'הערה';el.appendChild(s);}
-  const lc=this.links.get(i);if(lc&&lc.length){const s=document.createElement('span');s.className='cm';s.textContent='◆'+lc.length;s.dataset.cm='1';el.appendChild(s);}
+  const lc=this.links.get(i),nd=lc?(S.allLinks?lc.length:lc.filter(x=>this.isDirect(x)).length):0;if(nd){const s=document.createElement('span');s.className='cm';s.textContent='◆'+nd;s.dataset.cm='1';el.appendChild(s);}
   const bm=this.book&&BLX.get(this.book.id),bl=bm&&bm.get(i);if(bl&&bl.length){const s=document.createElement('span');s.className='bl';s.textContent='↩'+(bl.length>1?bl.length:'');s.dataset.bl='1';el.appendChild(s);}}
  goLine(i,flash){i=Math.max(0,Math.min(i,this.lines.length-1));const k=Math.floor(i/150);for(const j of[k-1,k,k+1])this.fill(j);const el=this.le(i);if(!el)return;el.scrollIntoView({block:flash?'center':'start'});if(flash){el.classList.add('fh');setTimeout(()=>el.classList.remove('fh'),2500);}}
  curLine(){const r=this.scr.getBoundingClientRect();const els=document.elementsFromPoint(r.left+r.width/2,r.top+24);const ln=els.find(e=>e.classList&&e.classList.contains('ln'));return ln?+ln.dataset.i:0;}
@@ -526,21 +530,38 @@ async function openBook(id,line,flash,pane,noHist){const p=pane||(ACT===P2&&$('#
  if(!(await p.open(id,line,flash)))return null;if(p===P1&&!TABS.includes(id)){TABS.push(id);saveTabs();}renderTabs();return p;}
 /* ========== מפרשים (קובצי links של אוצריא) ========== */
 async function findLocal(path2){const nm=titleFromPath(path2);return META.find(m=>m.id===path2||m.id.endsWith('/'+path2)||m.title===nm);}
+async function commGroup(path2,list){const m=await findLocal(path2);const nm=titleFromPath(path2);let h=`<div class="card"><div style="font-weight:700;color:var(--pri)">${esc(nm)}</div>`;
+ if(m){const t=(await dget('texts',m.id)).text.split(/\r?\n/);
+  for(const x of list.slice(0,30))h+=`<div class="res" data-o="${esc(m.id)}" data-l="${x.i2}"><div class="bn">${esc(x.ref||'')}</div><div class="sn">${lineHTML(t[x.i2]||'').html}</div></div>`;}
+ else{const c=CAT&&CAT.items.find(it=>it[0]===path2||it[0].endsWith('/'+path2)||titleFromPath(it[0])===nm);
+  h+=`<div class="mut" style="margin:4px 0">הספר הזה עוד לא במכשיר.</div>${c?`<button class="btn" type="button" data-get="${esc(c[0])}">${ico('dl')} הורדה (${(c[1]/1048576).toFixed(1)}MB, צריך רשת)</button>`:''}`;}
+ return h+'</div>';}
 async function showComm(p,i){const lk=p.links.get(i)||[];
  if(!lk.length){panel(`<h3>${ico('comm')} מפרשים</h3><div class="mut">אין קישורים לשורה זו${p.links.size?'':'. לספר זה לא נמצא קובץ קישורים בשרת.'}</div>`);return;}
- const groups={};for(const x of lk)(groups[x.path2]=groups[x.path2]||[]).push(x);let h=`<h3>${ico('comm')} מפרשים וקישורים</h3><div class="mut" style="margin-bottom:8px">הקשה על פירוש פותחת אותו בחלון מפוצל.</div>`;
- for(const path2 in groups){const m=await findLocal(path2);const nm=titleFromPath(path2);h+=`<div class="card"><div style="font-weight:700;color:var(--pri)">${esc(nm)}</div>`;
-  if(m){const t=(await dget('texts',m.id)).text.split(/\r?\n/);
-   for(const x of groups[path2].slice(0,30))h+=`<div class="res" data-o="${esc(m.id)}" data-l="${x.i2}"><div class="bn">${esc(x.ref||'')}</div><div class="sn">${esc(nikView(stripTags(t[x.i2]||'')))}</div></div>`;}
-  else{const c=CAT&&CAT.items.find(it=>it[0]===path2||it[0].endsWith('/'+path2)||titleFromPath(it[0])===nm);
-   h+=`<div class="mut" style="margin:4px 0">הספר הזה עוד לא במכשיר.</div>${c?`<button class="btn" type="button" data-get="${esc(c[0])}">${ico('dl')} הורדה (${(c[1]/1048576).toFixed(1)}MB, צריך רשת)</button>`:''}`;}
-  h+='</div>';}
- panel(h);$('#pn').querySelectorAll('[data-o]').forEach(r=>r.onclick=()=>{closeP();if(!$('#panes').classList.contains('split'))toggleSplit(true);openBook(r.dataset.o,+r.dataset.l,true,P2);});
- $('#pn').querySelectorAll('[data-get]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='מוריד...';try{await dlBook(b.dataset.get);await p.open(p.book.id,i);showComm(p,i);}catch(e){toast(e.message);b.disabled=false;}});}
+ const grp=a=>{const g={};for(const x of a)(g[x.path2]=g[x.path2]||[]).push(x);return g;};
+ const dir=grp(lk.filter(x=>p.isDirect(x))),oth=grp(lk.filter(x=>!p.isDirect(x)));const no=Object.values(oth).reduce((a,x)=>a+x.length,0);
+ let h=`<h3>${ico('comm')} מפרשים</h3><div class="mut" style="margin-bottom:8px">הקשה על פירוש פותחת אותו בחלון מפוצל.</div>`;
+ const dk=Object.keys(dir);if(!dk.length)h+='<div class="mut" style="margin-bottom:8px">אין מפרשים ישירים לשורה זו.</div>';
+ for(const k of dk)h+=await commGroup(k,dir[k]);
+ /* שאר הקישורים: מקופלים, ונטענים רק כשפותחים */
+ if(no)h+=`<details id="cmo"${S.allLinks?' open':''}><summary>קישורים נוספים (${no})</summary><div id="cmob"></div></details>`;
+ panel(h);const bind=()=>{$('#pn').querySelectorAll('[data-o]').forEach(r=>r.onclick=()=>{closeP();if(!$('#panes').classList.contains('split'))toggleSplit(true);openBook(r.dataset.o,+r.dataset.l,true,P2);});
+  $('#pn').querySelectorAll('[data-get]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='מוריד...';try{await dlBook(b.dataset.get);await p.open(p.book.id,i);showComm(p,i);}catch(e){toast(e.message);b.disabled=false;}});};bind();
+ const d=$('#cmo');if(d){const load=async()=>{if(d.dataset.ok)return;d.dataset.ok=1;let x='';for(const k of Object.keys(oth))x+=await commGroup(k,oth[k]);$('#cmob').innerHTML=x;bind();};d.addEventListener('toggle',()=>{if(d.open)load();});if(d.open)load();}}
+/* ========== סדר כמו באוצריא (לא א"ב): תחומים ראשיים, ראשונים לפני אחרונים, סדר ספרי התנ"ך והש"ס ========== */
+const ORD=['תנך','תורה','נביאים','כתובים','תורה שבכתב','משנה','תוספתא','תלמוד בבלי','תלמוד ירושלמי','תלמוד','מדרש','מדרש הלכה','מדרש אגדה','הלכה','שות','שו"ת','קבלה','סדר התפילה','מחשבת ישראל','חסידות','ספרי מוסר','מוסר','ספרות עזר','לימוד יומי',
+ 'סדר זרעים','סדר מועד','סדר נשים','סדר נזיקין','סדר קדשים','סדר טהרות','זרעים','מועד','נשים','נזיקין','קדשים','טהרות',
+ 'ראשונים','אחרונים','מפרשים','מחברי זמננו','תרגומים','מפרשי התורה','רמבם','משנה תורה','טור','שולחן ערוך','אורח חיים','יורה דעה','אבן העזר','חושן משפט',
+ 'בראשית','שמות','ויקרא','במדבר','דברים','יהושע','שופטים','שמואל א','שמואל ב','מלכים א','מלכים ב','ישעיהו','ירמיהו','יחזקאל','הושע','יואל','עמוס','עובדיה','יונה','מיכה','נחום','חבקוק','צפניה','חגי','זכריה','מלאכי',
+ 'תהלים','משלי','איוב','שיר השירים','רות','איכה','קהלת','אסתר','דניאל','עזרא','נחמיה','דברי הימים א','דברי הימים ב',
+ 'ברכות','שבת','עירובין','פסחים','שקלים','יומא','סוכה','ביצה','ראש השנה','תענית','מגילה','מועד קטן','חגיגה','יבמות','כתובות','נדרים','נזיר','סוטה','גיטין','קידושין','בבא קמא','בבא מציעא','בבא בתרא','סנהדרין','מכות','שבועות','עבודה זרה','הוריות','זבחים','מנחות','חולין','בכורות','ערכין','תמורה','כריתות','מעילה','תמיד','נדה'];
+const ORM=new Map(ORD.map((x,i)=>[norm(x),i]));
+function ordKey(name){const n=norm(name);if(ORM.has(n))return ORM.get(n);for(const[k,i]of ORM)if(k.length>2&&(n.endsWith(' '+k)||n.startsWith(k+' ')))return i+0.5;return 9999;}
+const ordCmp=(a,b)=>(ordKey(a)-ordKey(b))||a.localeCompare(b,'he');
 /* ========== הספרייה ========== */
 function buildTree(list){const root={d:{},b:[]};for(const m of list){let n=root;for(const s of m.folder.split('/').filter(Boolean))n=n.d[s]||(n.d[s]={d:{},b:[]});n.b.push(m);}return root;}
-function treeHTML(n){let h='';for(const k of Object.keys(n.d).sort((a,b)=>a.localeCompare(b,'he')))h+=`<details><summary><span class="fold">${ico('fold')}</span>${esc(k)}</summary><div>${treeHTML(n.d[k])}</div></details>`;
- for(const b of n.b.sort((a,c)=>a.title.localeCompare(c.title,'he')))h+=`<div class="bk" tabindex="0" role="button" data-id="${esc(b.id)}">${ico('book')}<span class="nm">${esc(b.title)}</span></div>`;return h;}
+function treeHTML(n){let h='';for(const k of Object.keys(n.d).sort(ordCmp))h+=`<details><summary><span class="fold">${ico('fold')}</span>${esc(k)}</summary><div>${treeHTML(n.d[k])}</div></details>`;
+ for(const b of n.b.sort((a,c)=>ordCmp(a.title,c.title)))h+=`<div class="bk" tabindex="0" role="button" data-id="${esc(b.id)}">${ico('book')}<span class="nm">${esc(b.title)}</span></div>`;return h;}
 function renderLib(){const v=$('#v-lib');const q=v.querySelector('#lq')?.value||'';const lastM=S.last&&metaOf(S.last);
  let h=`<h2 class="t">הספרייה שלי</h2>`;
  if(!META.length){v.innerHTML=h+`<div class="card empty">${ico('lib')}<h3>הספרייה עוד ריקה</h3><p>בשלושה צעדים קצרים מורידים ספרים משרת אוצריא, ואז הם עובדים גם בלי רשת.</p><div class="row" style="justify-content:center"><button class="btn p" type="button" data-go="v-dl">${ico('dl')} להורדת ספרים</button><button class="btn" type="button" data-go="v-help">איך זה עובד?</button></div></div>`;return;}
@@ -656,6 +677,7 @@ async function dlBook(p){const it=CAT&&catGet(p);if(!it)throw new Error('הספ�
   if(lr.ok){const arr=await lr.json();const items=(Array.isArray(arr)?arr:[]).map(x=>({i1:(+x.line_index_1)-1,i2:(+x.line_index_2)-1,path2:String(x.path_2||''),ref:x.heRef_2||x.ref_2||'',type:x['Conection Type']||x.connection_type||''})).filter(x=>x.i1>=0&&x.path2);
    await dput('links',{id:p,items});}}catch(_){}}
 let dlPath='';
+const isExcl=p=>(S.excl||[]).some(x=>p===x||p.startsWith(x+'/'));
 async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');const have=new Set(META.map(m=>m.id));
  let h=`<h2 class="t">הורדה משרת אוצריא</h2>`;
  if(!CAT){h+=`<div class="hero"><h2>${ico('dl')} מורידים פעם אחת, לומדים תמיד</h2><p>ההורדה צריכה רשת. אחריה כל מה שהורד נשמר באייפון ועובד בלי רשת בכלל.</p></div>
@@ -665,7 +687,7 @@ async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');
  else{const q=v.querySelector('#cq')?.value||'';const tot=CAT.items.length,sz=CAT.items.reduce((a,x)=>a+x[1],0);
   h+=`<div class="card"><div class="mut">בקטלוג: ${tot.toLocaleString()} ספרים (${(sz/1073741824).toFixed(2)}GB) · במכשיר: ${META.filter(m=>m.src!=='local').length} · עודכן: ${new Date(CAT.date).toLocaleDateString('he-IL')}</div>${CAT.trunc.length?`<div class="mut">אזהרה: ${CAT.trunc.length} מקורות התקבלו חלקית מהשרת.</div>`:''}
   <div class="row" style="margin-top:8px"><button class="btn" type="button" id="bcat">רענון קטלוג</button><button class="btn" type="button" id="bupd">עדכון הספרים שהורדו</button><label class="btn" style="cursor:pointer">${ico('dl')} ייבוא TXT<input type="file" id="fimp" accept=".txt,text/plain" multiple hidden></label></div>
-  <div style="margin-top:8px"><label class="mut" style="display:block"><input type="checkbox" id="smir" ${S.mirror!==false?'checked':''}> מאגר משלים: ספרים שחסרים במאגר הרשמי (מומלץ)</label><label class="mut" style="display:block"><input type="checkbox" id="ssef" ${S.sef?'checked':''}> ספריא: מקור משני, רק ספרים שלא קיימים באוצריא</label></div><div id="cst" class="mut" aria-live="polite"></div></div>
+  <div style="margin-top:8px"><label class="mut" style="display:block"><input type="checkbox" id="smir" ${S.mirror!==false?'checked':''}> מאגר משלים: ספרים שחסרים במאגר הרשמי (מומלץ)</label><label class="mut" style="display:block"><input type="checkbox" id="ssef" ${S.sef?'checked':''}> ספריא: מקור משני, רק ספרים שלא קיימים באוצריא</label></div><div id="cst" class="mut" aria-live="polite"></div>${(S.excl||[]).length?`<div class="mut" style="margin-top:6px">תיקיות מושמטות: ${S.excl.map(x=>`<span class="chip" data-ex="${esc(x)}">${esc(x.split('/').join(' / '))} ✕</span>`).join('')}</div>`:''}</div>
   <input type="search" id="cq" placeholder="חיפוש בקטלוג לפי שם ספר" aria-label="חיפוש בקטלוג" value="${esc(q)}"><div style="height:10px"></div>
   <div class="card" id="dlp" style="display:${dlBusy?'block':'none'}"><div id="dlt" aria-live="polite"></div><div class="prog"><i id="dlb"></i></div><div class="row" style="margin-top:8px"><button class="btn" type="button" id="dlstop">עצירה</button></div></div><div class="card">`;
   const row=x=>`<div class="it">${ico('book')}<span class="nm">${esc(titleFromPath(x[0]))}${q?`<br><span class="mut">${esc(x[0].split('/').slice(0,-1).join(' / '))}</span>`:''}</span><span class="mut">${x[1]>1048576?(x[1]/1048576).toFixed(1)+'MB':Math.ceil(x[1]/1024)+'KB'}</span>${have.has(x[0])?'<span class="mut">✓</span>':`<button class="btn" type="button" data-file="${esc(x[0])}" aria-label="הורדה">${ico('dl')}</button>`}</div>`;
@@ -675,7 +697,7 @@ async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');
    const cr=dlPath?dlPath.split('/'):[];h+=`<div class="row" style="margin-bottom:6px;font-size:14px"><a href="#" data-p="" style="color:var(--pri)">אוצריא</a>${cr.map((c,k)=>` / <a href="#" data-p="${esc(cr.slice(0,k+1).join('/'))}" style="color:var(--pri)">${esc(c)}</a>`).join('')}</div>`;
    const all=Object.values(sub).reduce((a,s)=>a+s.n,0)+files.length;
    h+=`<div class="row" style="margin-bottom:8px"><button class="btn p" type="button" data-all="${esc(dlPath)}">${ico('dl')} ${dlPath?'הורדת כל התיקייה':'הורדת כל הספרייה'} (${all.toLocaleString()})</button></div>`;
-   h+=Object.keys(sub).sort((a,b)=>a.localeCompare(b,'he')).map(k=>{const s=sub[k];return`<div class="it"><span class="fold">${ico('fold')}</span><span class="nm" data-dir="${esc(pre+k)}" tabindex="0" role="button" style="cursor:pointer">${esc(k)}<br><span class="mut">${s.n} ספרים · ${(s.sz/1048576).toFixed(0)}MB${s.h?` · ${s.h} במכשיר`:''}</span></span><button class="btn" type="button" data-all="${esc(pre+k)}" aria-label="הורדת כל התיקייה">${ico('dl')} הכול</button></div>`;}).join('')+files.sort((a,b)=>a[0].localeCompare(b[0],'he')).map(row).join('');}
+   h+=Object.keys(sub).sort(ordCmp).map(k=>{const s=sub[k];const ex=isExcl(pre+k);return`<div class="it"><span class="fold">${ico('fold')}</span><span class="nm" data-dir="${esc(pre+k)}" tabindex="0" role="button" style="cursor:pointer${ex?';opacity:.45;text-decoration:line-through':''}">${esc(k)}<br><span class="mut">${s.n} ספרים · ${(s.sz/1048576).toFixed(0)}MB${s.h?` · ${s.h} במכשיר`:''}</span></span>${ex?'':`<button class="btn" type="button" data-all="${esc(pre+k)}" aria-label="הורדת כל התיקייה">${ico('dl')} הכול</button>`}<button class="btn" type="button" data-ex="${esc(pre+k)}">${ex?'החזרה':'השמטה'}</button></div>`;}).join('')+files.sort((a,b)=>ordCmp(titleFromPath(a[0]),titleFromPath(b[0]))).map(row).join('');}
   h+='</div>';}
  v.innerHTML=h;const cq=v.querySelector('#cq');if(cq)cq.addEventListener('input',()=>{const s=cq.selectionStart;renderDL().then(()=>{const n=$('#cq');n.focus();n.setSelectionRange(s,s);});});
  v.querySelector('#bcat').onclick=async()=>{if(!navigator.onLine)return toast('אין חיבור לרשת');const b=v.querySelector('#bcat');b.disabled=true;try{await buildCatalog(m=>$('#cst').textContent=m);toast('הקטלוג נטען. עכשיו בחרי מה להוריד.');renderDL();}catch(e){$('#cst').textContent=e.message;b.disabled=false;}};
@@ -683,10 +705,11 @@ async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');
  for(const[id,k]of[['#smir','mirror'],['#ssef','sef']]){const c=v.querySelector(id);if(c)c.onchange=()=>{S[k]=c.checked;saveS();toast('השינוי ייכנס לתוקף אחרי "רענון קטלוג"');};}
  const bu=v.querySelector('#bupd');if(bu)bu.onclick=()=>{const ids=META.filter(m=>CAT.items.some(x=>x[0]===m.id)).map(m=>m.id);if(!ids.length)return toast('אין ספרים לעדכון');if(confirm(`להוריד מחדש ${ids.length} ספרים? ההערות נשמרות, אבל אם הנוסח השתנה הן עלולות לזוז שורה.`))runQueue(ids);};}
 $('#v-dl').addEventListener('click',async e=>{const a=e.target.closest('a[data-p]');if(a){e.preventDefault();dlPath=a.dataset.p;renderDL();return;}
+ const ex=e.target.closest('[data-ex]');if(ex){const p=ex.dataset.ex;S.excl=S.excl||[];S.excl=isExcl(p)&&S.excl.includes(p)?S.excl.filter(x=>x!==p):[...S.excl.filter(x=>!x.startsWith(p+'/')),p];saveS();toast(S.excl.includes(p)?'התיקייה הושמטה. "הורדת כל הספרייה" ידלג עליה':'התיקייה הוחזרה');renderDL();return;}
  const d=e.target.closest('[data-dir]');if(d){dlPath=d.dataset.dir;renderDL();return;}
  const f=e.target.closest('[data-file]');if(f){if(dlBusy)return toast('הורדה אחרת פועלת');if(!navigator.onLine)return toast('אין חיבור לרשת');runQueue([f.dataset.file]);return;}
  const al=e.target.closest('[data-all]');if(al){if(dlBusy)return toast('הורדה אחרת פועלת');if(!navigator.onLine)return toast('אין חיבור לרשת');const have=new Set(META.map(m=>m.id));const pre=al.dataset.all?al.dataset.all+'/':'';
-  const ids=CAT.items.filter(x=>x[0].startsWith(pre)&&!have.has(x[0])).map(x=>x[0]);if(!ids.length)return toast('כל הספרים כאן כבר במכשיר');
+  const ids=CAT.items.filter(x=>x[0].startsWith(pre)&&!have.has(x[0])&&!isExcl(x[0].split('/').slice(0,-1).join('/'))).map(x=>x[0]);if(!ids.length)return toast('כל הספרים כאן כבר במכשיר');
   const sz=CAT.items.filter(x=>ids.includes(x[0])).reduce((a,x)=>a+x[1],0);if(confirm(`להוריד ${ids.length.toLocaleString()} ספרים (${(sz/1048576).toFixed(0)}MB)?\nכדאי להיות מחוברת ל־Wi‑Fi ולהשאיר את האפליקציה פתוחה עד הסוף.`))runQueue(ids);}});
 async function runQueue(ids){dlBusy=true;dlStop=false;await renderDL();const t=()=>$('#dlt'),b=()=>$('#dlb');let ok=0,fail=0;
  $('#dlstop').onclick=()=>{dlStop=true;};if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
@@ -744,6 +767,7 @@ async function renderSet(){let est='',per='';if(navigator.storage?.estimate){con
   <div class="row" style="margin-top:10px"><span>גודל: <b id="sfs">${S.fs}</b></span><button class="btn" type="button" id="sm" aria-label="הקטנה">−</button><button class="btn" type="button" id="sp" aria-label="הגדלה">+</button><span class="mut">אפשר גם בצביטה בשתי אצבעות</span></div>
   <label style="display:block;margin-top:10px">ניקוד וטעמים<select id="snk"><option value="0">ניקוד וטעמים</option><option value="1">ניקוד בלבד (ללא טעמים)</option><option value="2">ללא ניקוד</option></select></label></div>
  <div class="card"><label>החלקה ימינה (אצבע משמאל לימין)<select id="ssw"><option value="1">פרק הבא</option><option value="-1">פרק קודם</option></select></label>
+  <label style="display:block;margin-top:10px"><input type="checkbox" id="sall" ${S.allLinks?'checked':''}> להציג את כל הקישורים, ולא רק מפרשים ישירים</label>
   <label style="display:block;margin-top:10px"><input type="checkbox" id="sres" ${S.resume?'checked':''}> לפתוח את הספר האחרון בהפעלה</label></div>
  <div class="card"><b>מדריך</b><div class="row" style="margin-top:8px"><button class="btn" type="button" data-go="v-help">פתיחת המדריך</button><button class="btn" type="button" id="sonb">הצגת ההדרכה מההתחלה</button></div></div>
  <div class="card"><b>אחסון</b><div class="mut" style="margin:6px 0">${META.length} ספרים. ${esc(est)} ${esc(per)}</div></div>
@@ -752,7 +776,7 @@ async function renderSet(){let est='',per='';if(navigator.storage?.estimate){con
  <div class="card mut">אוצריא שלי · קוד פתוח (MIT). הספרים מספריית אוצריא, לפי תנאי הרישיון שלה.</div>`;
  $('#sth').value=S.theme;$('#sfo').value=S.font;$('#snk').value=S.nik;$('#ssw').value=S.swipe;
  $('#sth').onchange=e=>{S.theme=e.target.value;saveS();applyTheme();};$('#sfo').onchange=e=>{S.font=e.target.value;saveS();applyTheme();};
- $('#snk').onchange=e=>{S.nik=+e.target.value;saveS();for(const p of[P1,P2])if(p.book)p.render();};$('#ssw').onchange=e=>{S.swipe=+e.target.value;saveS();};$('#sres').onchange=e=>{S.resume=e.target.checked;saveS();};
+ $('#snk').onchange=e=>{S.nik=+e.target.value;saveS();for(const p of[P1,P2])if(p.book)p.render();};$('#ssw').onchange=e=>{S.swipe=+e.target.value;saveS();};$('#sres').onchange=e=>{S.resume=e.target.checked;saveS();};$('#sall').onchange=e=>{S.allLinks=e.target.checked;saveS();for(const p of[P1,P2])if(p.book)for(const k of p.filled)for(let i=k*150;i<Math.min(p.lines.length,(k+1)*150);i++)p.decor(i);};
  $('#sm').onclick=()=>{setFs(S.fs-1);saveS();$('#sfs').textContent=S.fs;};$('#sp').onclick=()=>{setFs(S.fs+1);saveS();$('#sfs').textContent=S.fs;};
  $('#sonb').onclick=()=>{S.seen={};saveS();onboard();};
  $('#srs').onclick=async()=>{const m=/^\s*([\w.-]+)\/([\w.-]+)(?:@([\w./-]+))?\s*$/.exec($('#srepo').value);if(!m)return toast('פורמט: בעלים/מאגר@ענף');S.repo={owner:m[1],repo:m[2],branch:m[3]||'main'};saveS();CAT=null;await kvSet('catalog',null);toast('נשמר. יש לטעון קטלוג מחדש.');};
@@ -797,7 +821,7 @@ function renderHelp(){const sec=(t,body,open)=>`<details class="hsec"${open?' op
   <span class="kbd">${ico('split')}</span> חלון מפוצל לשני ספרים<br><span class="kbd">${ico('full')}</span> מסך מלא (יציאה ב־✕ בפינה)</div>`)}
  ${sec('חיפוש',`<p style="margin:0 0 8px;line-height:1.7"><b>הכפתור העגול</b> <span class="kbd">${ico('search')}</span> בעיון: מקלידים מראה מקום ("ברכות דף ב עמוד א"), שם ספר או ביטוי, וקופצים ישר למקום.</p>
   <p style="margin:0;line-height:1.7"><b>לשונית חיפוש:</b> בכל הספרים שהורדו, בלי תלות בניקוד, עם היסטוריה וסינון לפי תחום.</p>`)}
- ${sec('מפרשים וחלון מפוצל',`<p style="margin:0;line-height:1.7">ליד שורה שיש לה פירושים מופיע הסימן <b style="color:var(--pri2)">◆</b> עם מספר. הקשה עליו מציגה את הפירושים, והקשה על פירוש פותחת אותו בחלון שני, מתחת לטקסט או לצידו כשהאייפון לרוחב. מפרש שעוד לא הורד אפשר להוריד משם בלחיצה.</p>`)}
+ ${sec('מפרשים וחלון מפוצל',`<p style="margin:0;line-height:1.7">ליד שורה שיש לה פירושים מופיע הסימן <b style="color:var(--pri2)">◆</b> עם מספר המפרשים הישירים. הקשה עליו מציגה את המפרשים, ושאר הקישורים מקופלים בתחתית החלון ("קישורים נוספים"). בהגדרות אפשר להציג את כולם. והקשה על פירוש פותחת אותו בחלון שני, מתחת לטקסט או לצידו כשהאייפון לרוחב. מפרש שעוד לא הורד אפשר להוריד משם בלחיצה.</p>`)}
  ${sec('הערות, גיבוי וייצוא',`<ul style="margin:0;padding-right:18px;line-height:1.8"><li>כל ההערות והסימונים מרוכזים בלשונית "הערות", עם קישור לכל מקום.</li><li>סינון לפי צבע, ספר או תגית, וחיפוש בטקסט ההערות.</li><li><b>הערה על מילים מסוימות:</b> בכפתור העט מסמנים את המילים ובוחרים "הערה". המילים מקבלות קו תחתון, והקשה עליהן פותחת את ההערה.</li>
    <li><b>הדגשה:</b> בתוך ההערה מסמנים טקסט ולוחצים <b>B</b>.</li><li><b>קישור למקום מדויק:</b> בהערה לוחצים "קישור למקום מדויק", עוברים ליעד, מקישים על שורה (או מסמנים מילים בעט) ולוחצים "קשר לכאן". חוזרים אוטומטית להערה. ביעד מופיע <b style="color:var(--acc)">↩</b>, והקשה עליו מראה את ההערות שמקשרות לשם.</li><li>אחרי מעבר בקישור או בחיפוש, הכפתור ${ico('back')} בסרגל העליון מחזיר למקום הקודם.</li><li><b>ייצוא ל־Word</b> לסיכום או להדפסה.</li><li><b>גיבוי</b> שומר קובץ. בחרי "שמירה בקבצים" ← iCloud Drive. <b>שחזור</b> מחזיר אותו.</li></ul>`)}
  ${sec('שאלות נפוצות',`<p style="margin:0 0 10px;line-height:1.7"><b>זה עובד בלי רשת?</b> כן, כל מה שהורד. רק טעינת הקטלוג והורדת ספרים צריכות רשת.</p>
