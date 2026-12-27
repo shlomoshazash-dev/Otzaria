@@ -540,15 +540,31 @@ const rawURL=p=>`https://raw.githubusercontent.com/${S.repo.owner}/${S.repo.repo
 async function gh(path){const r=await fetch(`https://api.github.com/repos/${S.repo.owner}/${S.repo.repo}/${path}`,{headers:{Accept:'application/vnd.github+json'}});
  if(r.status===403||r.status===429)throw new Error('RATE');if(r.status===404)return null;if(!r.ok)throw new Error('שגיאת שרת '+r.status);return r.json();}
 /* בונה קטלוג אחד ממוזג מכל מקורות הספרים: 2 פניות לכל מקור. אם נעצר באמצע, ממשיך בפעם הבאה מאותה נקודה */
-async function buildCatalog(onp){const prev=(await kvGet('catalogPartial'))||{done:{},items:{}};const items=prev.items;const trunc=[];
- for(let r=0;r<ROOTS.length;r++){const root=ROOTS[r];if(prev.done[root])continue;onp(`סורק מקור ${r+1} מתוך ${ROOTS.length}: ${root.split('/')[0]}`);
-  try{const parent=root.split('/').slice(0,-1).join('/'),leaf=root.split('/').pop();const ls=await gh(`contents/${enc(parent)}?ref=${encodeURIComponent(S.repo.branch)}`);
-   const d=Array.isArray(ls)&&ls.find(x=>x.name===leaf&&x.type==='dir');
-   if(d){const t=await gh(`git/trees/${d.sha}?recursive=1`);if(t&&t.truncated)trunc.push(root);
-    for(const x of(t?.tree||[]))if(x.type==='blob'&&/\.txt$/i.test(x.path))items[x.path]=[x.path,x.size||0,r];}
-   prev.done[root]=1;await kvSet('catalogPartial',prev);}
-  catch(e){if(e.message==='RATE')throw new Error('GitHub מגביל ל־60 בקשות בשעה, והמגבלה נגמרה. מה שנסרק נשמר. נסי שוב בעוד כשעה, והסריקה תמשיך מאותה נקודה.');throw e;}}
- CAT={date:Date.now(),trunc,items:Object.values(items)};await kvSet('catalog',CAT);await kvSet('catalogPartial',null);return CAT;}
+async function buildCatalog(onp){
+ onp('טוען קטלוג מלא משרת אוצריא (בקשה אחת ללא מגבלה)...');
+ const r=await fetch(rawURL('files_manifest.json'));
+ if(!r.ok)throw new Error('שגיאה בטעינת קובץ הקטלוג: '+r.status);
+ const data=await r.json();
+ const items={};
+ const list=Array.isArray(data)?data:(data.files||Object.keys(data));
+ for(const entry of list){
+  const fullPath=typeof entry==='string'?entry:(entry.path||entry.file||'');
+  const size=typeof entry==='object'?(entry.size||0):0;
+  if(!/\.txt$/i.test(fullPath))continue;
+  for(let idx=0;idx<ROOTS.length;idx++){
+   const prefix=ROOTS[idx]+'/';
+   if(fullPath.startsWith(prefix)){
+    const relPath=fullPath.slice(prefix.length);
+    items[relPath]=[relPath,size,idx];
+    break;
+   }
+  }
+ }
+ CAT={date:Date.now(),trunc:[],items:Object.values(items)};
+ await kvSet('catalog',CAT);
+ await kvSet('catalogPartial',null);
+ return CAT;
+}
 async function dlBook(p){const it=CAT&&CAT.items.find(x=>x[0]===p);if(!it)throw new Error('הספר לא נמצא בקטלוג');const root=ROOTS[it[2]];
  const r=await fetch(rawURL(root+'/'+p));if(!r.ok)throw new Error('הורדת הספר נכשלה ('+r.status+')');const text=await r.text();
  await saveBook({id:p,title:titleFromPath(p),folder:p.split('/').slice(0,-1).join('/'),text,src:root});
@@ -558,6 +574,7 @@ async function dlBook(p){const it=CAT&&CAT.items.find(x=>x[0]===p);if(!it)throw 
    await dput('links',{id:p,items});}}catch(_){}
  await loadMeta();}
 let dlPath='';
+
 async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');const have=new Set(META.map(m=>m.id));
  let h=`<h2 class="t">הורדה משרת אוצריא</h2>`;
  if(!CAT){h+=`<div class="hero"><h2>${ico('dl')} מורידים פעם אחת, לומדים תמיד</h2><p>ההורדה צריכה רשת. אחריה כל מה שהורד נשמר באייפון ועובד בלי רשת בכלל.</p></div>
