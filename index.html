@@ -541,22 +541,29 @@ async function gh(path){const r=await fetch(`https://api.github.com/repos/${S.re
  if(r.status===403||r.status===429)throw new Error('RATE');if(r.status===404)return null;if(!r.ok)throw new Error('שגיאת שרת '+r.status);return r.json();}
 /* בונה קטלוג אחד ממוזג מכל מקורות הספרים: 2 פניות לכל מקור. אם נעצר באמצע, ממשיך בפעם הבאה מאותה נקודה */
 async function buildCatalog(onp){
- onp('טוען קטלוג מלא משרת אוצריא (בקשה אחת ללא מגבלה)...');
- const r=await fetch(rawURL('files_manifest.json'));
- if(!r.ok)throw new Error('שגיאה בטעינת קובץ הקטלוג: '+r.status);
- const data=await r.json();
+ onp('טוען את כל אינדקס הספרים משרת אוצריא...');
  const items={};
- const list=Array.isArray(data)?data:(data.files||Object.keys(data));
- for(const entry of list){
-  const fullPath=typeof entry==='string'?entry:(entry.path||entry.file||'');
-  const size=typeof entry==='object'?(entry.size||0):0;
-  if(!/\.txt$/i.test(fullPath))continue;
-  for(let idx=0;idx<ROOTS.length;idx++){
-   const prefix=ROOTS[idx]+'/';
-   if(fullPath.startsWith(prefix)){
-    const relPath=fullPath.slice(prefix.length);
-    items[relPath]=[relPath,size,idx];
-    break;
+ for(const fname of ['all_metadata_with_file_paths.json','files_manifest.json']){
+  const r=await fetch(rawURL(fname));
+  if(!r.ok)continue;
+  const data=await r.json();
+  const entries=Array.isArray(data)?data:Object.entries(data).map(([k,v])=>typeof v==='object'&&v!==null?Object.assign({_k:k},v):{_k:k,path:v});
+  for(const e of entries){
+   const rawP=String(typeof e==='string'?e:(e.file_path||e.filePath||e.path||e.file||e._k||'')).replace(/\\/g,'/');
+   const size=typeof e==='object'?(+e.size||+e.file_size||0):0;
+   if(!/\.txt$/i.test(rawP))continue;
+   let matched=false;
+   for(let idx=0;idx<ROOTS.length;idx++){
+    const prefix=ROOTS[idx]+'/';
+    if(rawP.startsWith(prefix)){
+     const relPath=rawP.slice(prefix.length);
+     items[relPath]=[relPath,size,idx];
+     matched=true;
+     break;
+    }
+   }
+   if(!matched&&rawP.includes('/')){
+    items[rawP]=[rawP,size,5];
    }
   }
  }
