@@ -552,7 +552,7 @@ async function buildCatalog(onp){
    const rawP=String(typeof e==='string'?e:(e.file_path||e.filePath||e.path||e.file||e._k||'')).replace(/\\/g,'/');
    const size=typeof e==='object'?(+e.size||+e.file_size||0):0;
    if(!/\.txt$/i.test(rawP))continue;
-   let matched=false;
+      let matched=false;
    for(let idx=0;idx<ROOTS.length;idx++){
     const prefix=ROOTS[idx]+'/';
     if(rawP.startsWith(prefix)){
@@ -572,14 +572,28 @@ async function buildCatalog(onp){
  await kvSet('catalogPartial',null);
  return CAT;
 }
-async function dlBook(p){const it=CAT&&CAT.items.find(x=>x[0]===p);if(!it)throw new Error('הספר לא נמצא בקטלוג');const root=ROOTS[it[2]];
- const r=await fetch(rawURL(root+'/'+p));if(!r.ok)throw new Error('הורדת הספר נכשלה ('+r.status+')');const text=await r.text();
- await saveBook({id:p,title:titleFromPath(p),folder:p.split('/').slice(0,-1).join('/'),text,src:root});
- /* קובץ קישורים למפרשים, אם קיים: <מקור>/links/<שם הספר>_links.json */
- try{const lr=await fetch(rawURL(root.split('/')[0]+'/links/'+titleFromPath(p)+'_links.json'));
-  if(lr.ok){const arr=await lr.json();const items=(Array.isArray(arr)?arr:[]).map(x=>({i1:(+x.line_index_1)-1,i2:(+x.line_index_2)-1,path2:String(x.path_2||''),ref:x.heRef_2||x.ref_2||'',type:x['Conection Type']||x.connection_type||''})).filter(x=>x.i1>=0&&x.path2);
-   await dput('links',{id:p,items});}}catch(_){}
- await loadMeta();}
+async function dlBook(p){
+   const it=CAT&&CAT.items.find(x=>x[0]===p);
+ if(!it)throw new Error('הספר לא נמצא בקטלוג');
+ const order=[it[2],...ROOTS.map((_,i)=>i).filter(i=>i!==it[2])];
+ let text=null,usedRoot=null;
+ for(const idx of order){
+  const root=ROOTS[idx];
+  const r=await fetch(rawURL(root+'/'+p));
+  if(r.ok){text=await r.text();usedRoot=root;break;}
+ }
+ if(!text)throw new Error('הספר לא נמצא בשרת');
+ await saveBook({id:p,title:titleFromPath(p),folder:p.split('/').slice(0,-1).join('/'),text,src:usedRoot});
+ try{
+  const lr=await fetch(rawURL(usedRoot.split('/')[0]+'/links/'+titleFromPath(p)+'_links.json'));
+  if(lr.ok){
+   const arr=await lr.json();
+   const items=(Array.isArray(arr)?arr:[]).map(x=>({i1:(+x.line_index_1)-1,i2:(+x.line_index_2)-1,path2:String(x.path_2||''),ref:x.heRef_2||x.ref_2||'',type:x['Conection Type']||x.connection_type||''})).filter(x=>x.i1>=0&&x.path2);
+   await dput('links',{id:p,items});
+  }
+ }catch(_){}
+ await loadMeta();
+}
 let dlPath='';
 
 async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');const have=new Set(META.map(m=>m.id));
