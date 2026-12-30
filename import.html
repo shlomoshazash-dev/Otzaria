@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ייבוא הערות – אוצריא שלי</title>
+<style>
+:root{--pri:#1f3a68;--pri2:#2f5597;--acc:#c9a24d;--bg:#f6f3ec;--card:#fffdf8;--tx:#1d1b16;--mut:#6b665c;--ln:#e3ddd0;--sel:#dfe8f7;--ok:#2e7d32;--rev:#b26a00;--bad:#b3261e;
+--h1:#fff1a8;--h2:#c9f2c7;--h3:#cfe3ff;--h4:#ffd4dc;--ff:"Taamey Frank CLM","Frank Ruehl CLM","Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root{--pri:#9db8e8;--pri2:#7fa1dd;--acc:#d8b867;--bg:#14161a;--card:#1d2026;--tx:#e9e6df;--mut:#a29d92;--ln:#2e323a;--sel:#26354f;--ok:#7bc67e;--rev:#f0b860;--bad:#f28b82;--h1:#6b5d12;--h2:#24512a;--h3:#203f66;--h4:#5e2633}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--pri);color:#fff;position:sticky;top:0;z-index:5}
+@media (prefers-color-scheme:dark){header{background:#1b2a45}}
+header h1{font-size:19px;margin:0;font-weight:700}
+header .sp{flex:1}
+header a{color:#fff}
+main{max-width:980px;margin:0 auto;padding:12px 12px 80px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px;color:var(--pri2)}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:15px;padding:7px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);cursor:pointer}
+.btn.p{background:var(--pri2);color:#fff;border-color:var(--pri2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input[type=text],input[type=search],select{font:inherit;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);max-width:100%}
+.stat{display:inline-block;padding:3px 10px;border-radius:12px;font-size:14px;border:1px solid var(--ln);cursor:pointer;background:var(--bg)}
+.stat.on{background:var(--sel);border-color:var(--pri2)}
+.ok{color:var(--ok)}.rev{color:var(--rev)}.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--ln);padding:6px 4px;text-align:right;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td select{width:100%;min-width:150px}
+.it{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}
+.it .src{font-weight:600}
+.it .txt{font-family:var(--ff);font-size:17px;line-height:1.6;margin:4px 0}
+.it .nt{white-space:pre-wrap;font-size:14px;max-height:4.6em;overflow:hidden}
+mark{background:var(--h1);color:inherit;border-radius:3px}
+.tag{font-size:12px;padding:1px 7px;border-radius:9px;border:1px solid currentColor;margin-inline-start:6px}
+#pl{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:20;align-items:flex-end;justify-content:center}
+#pl.on{display:flex}
+#plb{background:var(--card);width:min(980px,100%);max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:12px 14px}
+.toc a{display:block;padding:5px 4px;border-bottom:1px solid var(--ln);cursor:pointer;color:var(--tx);text-decoration:none}
+.lines{font-family:var(--ff);font-size:18px;line-height:1.7}
+.lines .ln{padding:3px 4px;border-bottom:1px dotted var(--ln)}
+.lines .w{cursor:pointer;border-radius:3px}
+.lines .w.s{background:var(--h3)}
+.lines .ln.cur{background:var(--sel)}
+.lines .hd{font-weight:700;color:var(--pri2)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+.prog{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--pri2);width:0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:18px;font-size:14px;display:none;z-index:30;max-width:90vw}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;border:1px solid var(--ln)}
+.c1{background:var(--h1)}.c2{background:var(--h2)}.c3{background:var(--h3)}.c4{background:var(--h4)}
+</style>
+</head>
+<body>
+<header><h1>ייבוא הערות</h1><span class="sp"></span><a href="./index.html">חזרה לספרייה</a></header>
+<main id="app">
+<div class="card" id="c0"><h2>ספרייה</h2><div id="libst" class="mut">טוען…</div></div>
+
+<div class="card" id="c1"><h2>1. טעינת קבצים</h2>
+ <div class="mut">גיבוי בר-אילן (<b>annot_db</b> — גם אם הוספת לו ‎.txt‎), קובץ notes-data.txt, קובץ PDF עם הערות, או קובץ ייבוא מוכן שנשמר כאן.</div>
+ <div class="row" style="margin-top:8px"><label class="btn p" style="cursor:pointer">בחירת קבצים<input type="file" id="fin" multiple hidden></label><span id="finst" class="mut" aria-live="polite"></span></div>
+</div>
+
+<div class="card" id="c2" hidden><h2>2. התאמת ספרים</h2>
+ <div class="mut">כל שורה היא חיבור מהגיבוי. מה שזוהה בוודאות נקבע לבד. כשאת קובעת ספר אחד מאוסף (למשל ירושלמי וילנא מגילה), שאר המסכתות של אותו אוסף מותאמות אוטומטית באותה תיקייה, גם בכתיב שונה (דמאי / דמיי).</div>
+ <div class="row" style="margin:8px 0"><button class="btn" type="button" id="bauto">זיהוי אוטומטי מחדש</button><span id="mapst" class="mut" aria-live="polite"></span><span class="sp" style="flex:1"></span><button class="btn" type="button" id="bmexp">שמירת ההתאמות</button><label class="btn" style="cursor:pointer">טעינת התאמות<input type="file" id="bmimp" accept=".json" hidden></label></div>
+ <div style="overflow-x:auto"><table><thead><tr><th>חיבור בגיבוי</th><th>הערות</th><th>ספר בספרייה</th></tr></thead><tbody id="mtb"></tbody></table></div>
+</div>
+
+<div class="card" id="c3" hidden><h2>3. הצבה במקום המדויק</h2>
+ <div class="row"><button class="btn p" type="button" id="brun">הצבת כל ההערות</button><span id="runst" class="mut" aria-live="polite"></span></div>
+ <div class="prog"><i id="pbar"></i></div>
+ <div class="row" id="flt" style="margin-top:10px"></div>
+ <input type="search" id="lq" placeholder="סינון לפי שם ספר, מילים או תוכן ההערה" style="width:100%;margin-top:8px" aria-label="סינון הרשימה">
+ <div id="list" style="margin-top:10px"></div>
+</div>
+
+<div class="card" id="c4" hidden><h2>4. ייבוא</h2>
+ <div class="row"><label><input type="checkbox" id="oRev" checked> לכלול גם את אלה שלבדיקה (יקבלו תגית "לבדיקה")</label></div>
+ <div class="row" style="margin-top:6px"><label><input type="checkbox" id="oNoteCol"> לצבוע גם הערות לפי צבע הסימון בבר-אילן</label></div>
+ <div class="row" style="margin-top:6px" id="colmap"></div>
+ <div class="row" style="margin-top:6px"><label>תגית לכל ההערות המיובאות: <input type="text" id="oTag" value="בר-אילן" style="width:9em"></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn p" type="button" id="bimp">ייבוא לאפליקציה</button><button class="btn" type="button" id="bready">שמירת קובץ ייבוא מוכן (לאייפד)</button><button class="btn" type="button" id="bun">רשימת מה שלא שובץ</button><button class="btn" type="button" id="bundo">ביטול הייבוא האחרון</button></div>
+ <div id="impst" class="mut" style="margin-top:6px" aria-live="polite"></div>
+</div>
+</main>
+<div id="pl" role="dialog" aria-modal="true" aria-label="קביעת מקום"><div id="plb"></div></div>
+<div id="toast" role="status"></div>
+<script>
+/*ENGINE-START*/
+/* ===== טקסט: אותו עיבוד כמו באפליקציה, כדי שמיקום המילים יתאים בדיוק ===== */
+const NIK=/[\u0591-\u05C7]/,NIKG=/[\u0591-\u05C7]/g;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lineHTML(raw){const h=/^\s*<h([1-6])[^>]*>([\s\S]*?)<\/h\1>\s*$/i.exec(raw);let s=h?h[2]:raw;
+ s=s.replace(/<sup[^>]*footnote-marker[^>]*>[\s\S]*?<\/sup>|<i[^>]*class="footnote"[^>]*>[\s\S]*?<\/i>/gi,'').replace(/<i\s[^>]*data-overlay[^>]*>\s*<\/i>/gi,'').replace(/<(\/?)(b|i|u|big|small|sup|sub|strong|em|br)\s[^>]*>/gi,'<$1$2>');
+ s=s.replace(/<(?!\/?(b|i|u|big|small|sup|sub|strong|em|br)\b)[^>]*>/gi,'').replace(/&(nbsp|thinsp|ensp|emsp|zwj|zwnj|lrm|rlm|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/gi,(m,k)=>{k=k.toLowerCase();return k[0]==='#'?String.fromCodePoint(k[1]==='x'?parseInt(k.slice(2),16):+k.slice(1)):{nbsp:'\u00a0',thinsp:'\u2009',ensp:'\u2002',emsp:'\u2003',zwj:'\u200d',zwnj:'\u200c',lrm:'\u200e',rlm:'\u200f',amp:'&',lt:'<',gt:'>',quot:'"'}[k];});
+ s=esc(s).replace(/&lt;(\/?)(b|i|u|big|small|sup|sub|strong|em)&gt;/gi,'<$1$2>').replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/&lt;\/?[a-z][^&]*?&gt;/gi,'');
+ return{h:h?+h[1]:0,html:s};}
+/* הטקסט הנראה בשורה, בלי ניקוד — זה בדיוק מה שהאפליקציה סופרת בטווח המילים */
+function visText(raw){return lineHTML(raw).html.replace(/<br>/gi,'').replace(/<[^>]*>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k])).replace(NIKG,'');}
+/* ===== נרמול מילים ===== */
+const NAMES={'יקוק':'יהוה','ה':'יהוה','יי':'יהוה','השם':'יהוה','אלקים':'אלהים','אלוקים':'אלהים','אלקיך':'אלהיך','אלקינו':'אלהינו','אלקי':'אלהי','אלוהים':'אלהים'};
+function wnorm(w){w=w.replace(NIKG,'').replace(/[^\u05D0-\u05EA0-9]/g,'');return NAMES[w]||w;}
+const fuzzy=w=>w.length<=2?w:w[0]+w.slice(1).replace(/[ויא]/g,'');
+function toks(text){const out=[];const re=/[\u05D0-\u05EA\u0591-\u05C7'"״׳0-9]+/g;let m;
+ while(m=re.exec(text)){const n=wnorm(m[0]);if(n)out.push({w:n,f:fuzzy(n),s:m.index,e:m.index+m[0].replace(/['"״׳]+$/,'').length||m.index+m[0].length});}return out;}
+/* ===== מספרים עבריים ===== */
+const GV={'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400};
+const NUMSTOP=new Set(['עמוד','בבא','אבא','הא','דא','בא']);
+function heb2num(tok,strict){const raw=tok;const s=tok.replace(/[\u0591-\u05C7"'״׳().\[\]{}:,]/g,'');if(!s)return null;if(/^\d+$/.test(s))return +s;
+ if(!/^[\u05D0-\u05EA]{1,5}$/.test(s))return null;const marked=/["'״׳]/.test(raw);
+ if(strict&&!marked&&NUMSTOP.has(s))return null;
+ let n=0,prev=1e9;for(const c of s){const v=GV[c];if(v>prev&&!(s==='טו'||s==='טז'))return null;prev=v;n+=v;}
+ if(/יה$|יו$/.test(s))return null;if(strict&&!marked&&s.length>3)return null;return n;}
+/* כותרת → מספר + עמוד (דף ב. / ב: / ע"א / עמוד ב) */
+function headInfo(t){const ws=t.replace(NIKG,'').trim().split(/[\s,\-–—]+/).filter(Boolean);let num=null,amud=null;
+ for(let k=0;k<ws.length;k++){let w=ws[k];
+  if(/^ע["״']?[אב]$/.test(w)){amud=w.endsWith('א')?1:2;continue;}
+  if(ws[k-1]==='עמוד'&&/^[אב]['׳]?$/.test(w)){amud=w[0]==='א'?1:2;continue;}
+  let am=null;if(/[.:]$/.test(w)&&w.length<=5){am=w.endsWith('.')?1:2;w=w.slice(0,-1);}
+  const v=heb2num(w,true);if(v!=null){num=v;if(am)amud=am;}}
+ return{num,amud};}
+/* ===== פענוח רשומת בר-אילן ===== */
+function splitSrc(si){return String(si||'').split(',').map(x=>x.replace(/^"+/,'').replace(/\*?\)[^(]*\($/,'').replace(/-/g,' ').trim()).filter(x=>x!=='');}
+function parseLoc(r){const p=splitSrc(r.src_internal);const cat=p[0]||'',work=p[1]||'';const lp=p.slice(2);
+ const loc=[];let words=[];
+ for(const x of lp){const v=heb2num(x,false);if(v!=null&&x.split(' ').length===1)loc.push(v);else words.push(x);}
+ /* מספרים נוספים מתוך source אחרי מה שב-src_internal (למשל הלכה בירושלמי, פסוק בתנ"ך) */
+ let src=String(r.source||'').replace(/\)([^()]*)\(/g,'($1)');const dh=/ד["״]ה\s+(.+)$/.exec(src);const dibur=dh?dh[1].replace(/\([^)]*\)|[\[\]()]/g,' ').replace(/\s+/g,' ').trim():'';
+ if(dh)src=src.slice(0,dh.index);src=src.replace(/\([^)]*\)|\[[^\]]*\]/g,' ');
+ const tail=[];const ws=src.split(/[\s,]+/).filter(Boolean);for(let k=ws.length-1;k>=0;k--){if(/^(אות|ס["״]ק|סעיף|סימן|הלכה|פרק|דף|עמוד|פסוק|משנה)$/.test(ws[k]))continue;const v=heb2num(ws[k],false);if(v==null||ws[k].length>4)break;tail.unshift(v);}
+ const NODAF=/^(משנה|תוספתא|ירושלמי|תנ"ך|רמב"ם|מדרשי|פרשנות|פרשני|שות|מצוות|בית|מסכתות)$/;
+ const daf=lp.length>=2&&/^[אב]$/.test(lp[lp.length-1])&&!NODAF.test(cat);
+ if(daf){const d=loc.slice(0,-1),a=loc[loc.length-1];return{cat,work,key:cat+'|'+work,loc:d,amud:a,dibur,words};}
+ /* השלמה מ-source: אם הזנב מתחיל במספרים שכבר יש — מוסיפים את ההמשך */
+ let full=loc.slice();if(tail.length>loc.length){let ok=true;for(let k=0;k<loc.length;k++)if(tail[k]!==loc[k]){ok=false;break;}
+  if(ok)full=tail.slice();else if(!loc.length)full=tail.slice(-3);}
+ return{cat,work,key:cat+'|'+work,loc:full,amud:null,dibur,words};}
+/* קישור פנימי בתוך cmnt: \u0002 טקסט \u0003 ,n,auth,book,doc,piska,mishpat,x,x,קטגוריה,נתיב... \u0004 */
+function parseCmnt(c){const links=[];let txt=String(c||'').replace(/\u0002([^\u0003]*)\u0003([^\u0004]*)\u0004/g,(m,label,meta)=>{const f=meta.split(',');const path=f.slice(9);
+  const si=[f[8]||'',...path].join(',');links.push({label:label.trim(),rec:{src_internal:si,source:label.trim()}});return`[[${links.length}]]`;});
+ txt=txt.replace(/\r\n?/g,'\n').replace(/\s+$/,'');return{text:txt,links};}
+/* koteret של הדגשה: auth(5) book(3) doc(5) piska(3) mishpat(5) word(5) */
+function parseKot(k){if(!/^\d{26,}$/.test(k||''))return null;return{auth:+k.slice(0,5),book:+k.slice(5,8),doc:+k.slice(8,13),piska:+k.slice(13,16),mishpat:+k.slice(16,21),word:+k.slice(21,26)};}
+/* ===== התאמת ספר ===== */
+const tnorm=s=>String(s||'').replace(NIKG,'').replace(/["'״׳()\[\].,:;\-_]/g,' ').replace(/\s+/g,' ').trim();
+const ABBR={'רמבם':'רמב"ם משנה תורה','שוע':'שולחן ערוך','שות':'שאלות ותשובות','אוח':'אורח חיים','יוד':'יורה דעה','אהע':'אבן העזר','חומ':'חושן משפט','מב':'משנה ברורה','רשי':'רש"י','רעא':'רבי עקיבא איגר','חוד':'חוות דעת','בש':'בית שמואל','בח':'ב"ח','גרא':'גר"א','שך':'ש"ך','טז':'ט"ז','רח':'רבינו חננאל','מדרשי':'מדרש','פרשני':'פרשנות'};
+function expand(s){return tnorm(s).split(' ').map(w=>{const k=w.replace(/["'״׳]/g,'');return ABBR[k]?tnorm(ABBR[k]):w;}).join(' ');}
+function tokSet(s){return expand(s).split(' ').filter(w=>w&&w.length>0).map(w=>fuzzy(w.replace(/["'״׳]/g,'')));}
+function simScore(qs,ts){if(!qs.length||!ts.length)return 0;const T=new Map();ts.forEach(t=>T.set(t,(T.get(t)||0)+1));let hit=0;for(const q of qs){if(T.get(q)){hit++;T.set(q,T.get(q)-1);}}
+ return hit/qs.length*0.75+hit/ts.length*0.25;}
+/* catalog: [{id,title,folder}] */
+function prepCatalog(meta){return meta.map(m=>({id:m.id,title:m.title,folder:m.folder||'',tt:tokSet(m.title),ft:tokSet((m.folder||'').split('/').slice(-2).join(' '))}));}
+function suggest(cat,rec,n=6,within){const p=parseLoc(rec);const workT=tokSet(p.work.replace(/ /g,' '));const catT=tokSet(p.cat);
+ const q=workT.concat(catT.filter(x=>!workT.includes(x)));const out=[];
+ for(const b of cat){if(within&&!(b.folder===within||b.folder.startsWith(within+'/')))continue;
+  const s1=simScore(workT,b.tt),s2=simScore(q,b.tt.concat(b.ft));const sc=Math.max(s1*0.9+ (b.ft.some(f=>catT.includes(f))?0.1:0),s2);
+  if(sc>0.2)out.push({b,sc});}
+ out.sort((a,b)=>b.sc-a.sc||a.b.title.length-b.b.title.length);return out.slice(0,n);}
+/* כלל אוסף: אחרי שקבעת "ירושלמי|וילנא מגילה" → ספר בתיקייה X, כל "ירושלמי|וילנא *" יחפשו בתיקייה X לפי שם המסכת */
+function inferRule(rec,book){const p=parseLoc(rec);const ws=p.work.split(' ');const bt=tokSet(book.title);
+ for(let k=0;k<ws.length;k++){const rest=ws.slice(k);const rt=rest.map(w=>fuzzy(wnorm(w)));if(rt.every(x=>bt.includes(x))){return{cat:p.cat,prefix:ws.slice(0,k).join(' '),folder:book.folder,bookTitle:book.title,rest:rest.join(' ')};}}
+ return null;}
+function applyRule(rule,rec,cat){const p=parseLoc(rec);if(p.cat!==rule.cat)return null;const ws=p.work.split(' ');const pw=rule.prefix?rule.prefix.split(' '):[];
+ for(let k=0;k<pw.length;k++)if(ws[k]!==pw[k])return null;const rest=ws.slice(pw.length);if(!rest.length)return null;
+ const rt=rest.map(w=>fuzzy(wnorm(w)));
+ /* תבנית שם הספר: מחליפים את החלק המשתנה בשם הספר המקורי */
+ const tmplT=tokSet(rule.bookTitle),oldR=rule.rest.split(' ').map(w=>fuzzy(wnorm(w)));const fixed=tmplT.filter(t=>!oldR.includes(t));
+ let best=null,second=0;for(const b of cat){if(!(b.folder===rule.folder||b.folder.startsWith(rule.folder+'/')||rule.folder.startsWith(b.folder+'/')||parentOf(b.folder)===parentOf(rule.folder)))continue;
+  if(!rt.every(x=>b.tt.includes(x)))continue;const extra=b.tt.filter(t=>!rt.includes(t)&&!fixed.includes(t)).length;const miss=fixed.filter(t=>!b.tt.includes(t)).length;
+  const sc=10-extra-miss*2-(b.folder===rule.folder?0:0.5);if(!best||sc>best.sc){second=best?best.sc:second;best={b,sc};}else if(sc>second)second=sc;}
+ if(best&&best.sc>=7&&best.sc>second)return best.b;return null;}
+const parentOf=f=>f.split('/').slice(0,-1).join('/');
+/* ===== מבנה ספר ===== */
+function bookIndex(text){const lines=text.split(/\r?\n/);const toc=[];lines.forEach((raw,i)=>{if(/^\s*<h[1-6]/i.test(raw)){const L=lineHTML(raw);if(L.h){const t=visText(raw);toc.push({i,h:L.h,t,...headInfo(t)});}}});return{lines,toc,vis:new Map()};}
+function vis(B,i){let v=B.vis.get(i);if(v==null){v=visText(B.lines[i]||'');B.vis.set(i,v);}return v;}
+function secEnd(B,ti,lim){const t=B.toc[ti];for(let k=ti+1;k<B.toc.length;k++){const x=B.toc[k];if(x.i>=lim)break;if(x.h<=t.h)return x.i;}return lim;}
+const MARK=n=>new RegExp('^\\s*[\\(\\[\\{]\\s*'+n+'\\s*[\\)\\]\\}]|^\\s*'+n+'[\\).]\\s');
+function n2heb(n){if(n<=0)return'';let s='';const T=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+ while(n>=400){s+='ת';n-=400;}if(n===15)return s+'טו';if(n===16)return s+'טז';for(const[v,c]of T)while(n>=v){s+=c;n-=v;}return s;}
+/* מוצא את היחידה (פרק/הלכה/דף/פסוק) לפי רשימת מספרים */
+function locate(B,loc,amud){let a=0,b=B.lines.length,got=0,path=[];const stack=[{a,b,head:true}];
+ for(let k=0;k<loc.length;k++){const want=loc[k],last=k===loc.length-1;let hit=-1;
+  for(let ti=0;ti<B.toc.length;ti++){const t=B.toc[ti];if(t.i<a||(got&&t.i===a))continue;if(t.i>=b)break;if(t.num!==want)continue;
+   if(last&&amud&&t.amud&&t.amud!==amud)continue;if(hit<0||t.h<B.toc[hit].h)hit=ti;}
+  if(hit>=0){const t=B.toc[hit];a=t.i;b=secEnd(B,hit,b);got++;path.push(t.t);stack.push({a,b,head:true});continue;}
+  /* סימון בתוך השורות: (ה) / ה) / {ה} */
+  const re=MARK(n2heb(want));let li=-1;for(let i=a;i<b;i++)if(re.test(vis(B,i))){li=i;break;}
+  if(li>=0){let e=b;for(let i=li+1;i<b;i++)if(/^\s*[\(\[\{]\s*[\u05D0-\u05EA]{1,3}\s*[\)\]\}]/.test(vis(B,i))||/^\s*<h/i.test(B.lines[i])){e=i;break;}a=li;b=e;got++;path.push('('+n2heb(want)+')');stack.push({a,b,head:false});continue;}
+  /* בלי סימון: כשכל שורה בפרק היא יחידה (פסוק), לוקחים את השורה ה-n */
+  if(k>0&&!amud){const body=[];for(let i=a;i<b;i++)if(!/^\s*<h/i.test(B.lines[i])&&vis(B,i).trim())body.push(i);
+   if(body.length>=want&&body.length<=400){const li2=body[want-1];a=li2;b=li2+1;got++;path.push('('+n2heb(want)+')');stack.push({a,b,head:false});continue;}}
+  break;}
+ if(amud&&got===loc.length){for(let ti=0;ti<B.toc.length;ti++){const t=B.toc[ti];if(t.i<=a||t.i>=b)continue;if(t.amud===amud&&t.num==null){a=t.i;b=secEnd(B,ti,b);path.push(t.t);stack.push({a,b,head:true});break;}}}
+ return{a,b,got,need:loc.length,path,stack};}
+/* חיפוש המילים המסומנות בטווח שורות */
+function findWords(B,a,b,mila,wordHint){const q=toks(mila);if(!q.length)return[];const res=[];
+ for(let i=a;i<b&&i<B.lines.length;i++){const raw=B.lines[i];if(/^\s*<h[1-6]/i.test(raw))continue;const t=toks(vis(B,i));
+  for(let j=0;j+q.length<=t.length;j++){let ex=0,fz=0,bad=0;for(let k=0;k<q.length;k++){const A=t[j+k],Q=q[k];
+    if(A.w===Q.w)ex++;else if(A.f===Q.f)fz++;else if(k===0&&A.w.endsWith(Q.w)&&Q.w.length>=2)fz++;else if(k===q.length-1&&A.w.startsWith(Q.w)&&Q.w.length>=2)fz++;else bad++;}
+   if(bad>(q.length>=4?1:0))continue;res.push({line:i,s:t[j].s,e:t[j+q.length-1].e,score:(ex+fz*0.8-bad)/q.length,wi:j+1});}}
+ if(wordHint)res.forEach(r=>r.d=Math.abs(r.wi-wordHint));res.sort((x,y)=>y.score-x.score||(x.d||0)-(y.d||0)||x.line-y.line);return res;}
+/* הצבה של רשומה אחת: מחזיר {status:'ok'|'rev'|'fail', line, range, why} */
+function place(B,rec,P){const L=locate(B,P.loc,P.amud);const full=L.got===L.need&&L.need>0;const mila=String(rec.mila||'').trim();
+ let f=[],lvl=-1;
+ /* מחפשים מהיחידה המדויקת ומתרחבים בהדרגה (הלכה → פרק → כל הספר) */
+ if(mila)for(let k=L.stack.length-1;k>=0;k--){const r=L.stack[k];const g=findWords(B,r.a,r.b,mila,k===L.stack.length-1?rec.word:0);if(g.length){f=g;lvl=k;break;}}
+ let viaDibur=false;if(!f.length&&P.dibur){const r=L.stack[L.stack.length-1];f=findWords(B,r.a,r.b,P.dibur.split(' ').slice(0,3).join(' '),0);if(f.length){viaDibur=true;lvl=L.stack.length-1;}}
+ const unitLine=Math.min(L.a+(B.lines[L.a]&&/^\s*<h/i.test(B.lines[L.a])?1:0),B.lines.length-1);
+ if(f.length){const x=f[0];const tie=f.length>1&&f[1].score===x.score&&(f[1].d===undefined||f[1].d===x.d);
+  const deep=lvl===L.stack.length-1,inHead=lvl>0&&L.stack[lvl].head;
+  const ok=!viaDibur&&x.score>=0.99&&!tie&&full&&(deep||inHead);
+  let why='';if(!ok)why=viaDibur?'נמצא לפי הדיבור המתחיל':lvl===0&&L.need?'המילים נמצאו מחוץ למקום שזוהה':!full&&L.need?'המקום זוהה חלקית':x.score<0.99?'התאמת מילים לא מלאה (כתיב שונה)':tie?'כמה מופעים זהים':'לא זוהה מקום';
+  return{status:ok?'ok':'rev',line:x.line,range:{s:x.s,e:x.e},path:L.path,why};}
+ if(L.got>0)return{status:'rev',line:unitLine,range:null,path:L.path,why:'המילים לא נמצאו — שויך ליחידה כולה'};
+ return{status:'fail',line:null,range:null,path:[],why:'המקום לא זוהה בספר'};}
+/* הרחבת טווח להדגשה (type 7): עד מספר המילה בסוף */
+function extendRange(B,pl,rec){const k=parseKot(rec.koteret);if(!k||!pl.range)return pl.range;const t=toks(vis(B,pl.line));
+ const si=t.findIndex(x=>x.s===pl.range.s);if(si<0)return pl.range;
+ const same=k.doc===rec.doc&&k.piska===rec.piska&&k.mishpat===rec.mishpat;const n=same?Math.max(1,k.word-rec.word+1):t.length-si;
+ const ei=Math.min(t.length-1,si+n-1);return{s:pl.range.s,e:Math.max(pl.range.e,t[ei].e)};}
+/* ===== קריאת SQLite (annot_db) בלי ספריות ===== */
+function readSQLite(buf){const u=new Uint8Array(buf),dv=new DataView(buf);if(String.fromCharCode(...u.slice(0,15))!=='SQLite format 3')throw new Error('לא קובץ SQLite');
+ let ps=dv.getUint16(16);if(ps===1)ps=65536;const res=ps-u[20];const enc=dv.getUint32(56)||1;
+ const dU=new TextDecoder('utf-8',{fatal:true}),d1255=new TextDecoder('windows-1255'),d16=new TextDecoder(enc===3?'utf-16be':'utf-16le');
+ const txt=b=>{if(enc!==1)return d16.decode(b);try{return dU.decode(b);}catch(_){return d1255.decode(b);}};
+ function varint(p){let v=0;for(let k=0;k<8;k++){const c=u[p+k];v=v*128+(c&127);if(!(c&128))return[v,k+1];}return[v*256+u[p+8],9];}
+ function payload(pg,p,plen){const X=res-35;if(plen<=X)return u.slice(p,p+plen);const M=((res-12)*32/255|0)-23;let K=M+((plen-M)%(res-4));if(K>X)K=M;
+  const out=new Uint8Array(plen);out.set(u.slice(p,p+K));let got=K,ov=dv.getUint32(p+K);while(got<plen&&ov){const o=(ov-1)*ps;const n=Math.min(res-4,plen-got);out.set(u.slice(o+4,o+4+n),got);got+=n;ov=dv.getUint32(o);}return out;}
+ function record(b){const v=new DataView(b.buffer,b.byteOffset,b.byteLength);let[hl,n]=(()=>{let x=0,k=0;for(;k<9;k++){const c=b[k];x=x*128+(c&127);if(!(c&128))break;}return[x,k+1];})();
+  let p=n,q=hl;const out=[];while(p<hl){let t=0,k=0;for(;k<9;k++){const c=b[p+k];t=t*128+(c&127);if(!(c&128))break;}p+=k+1;
+   let val=null,sz=0;if(t===0)val=null;else if(t>=1&&t<=6){sz=[0,1,2,3,4,6,8][t];let x=0;for(let j=0;j<sz;j++)x=x*256+b[q+j];if(b[q]&128)x-=Math.pow(2,sz*8);val=x;}
+   else if(t===7){sz=8;val=v.getFloat64(q);}else if(t===8)val=0;else if(t===9)val=1;else if(t>=12&&t%2===0){sz=(t-12)/2;val=b.slice(q,q+sz);}else if(t>=13){sz=(t-13)/2;val=txt(b.slice(q,q+sz));}
+   q+=sz;out.push(val);}return out;}
+ function walk(pgno,cb){const base=(pgno-1)*ps,h=pgno===1?100:0,t=u[base+h],nc=dv.getUint16(base+h+3);
+  if(t===5){for(let c=0;c<nc;c++){const cp=dv.getUint16(base+h+12+c*2);walk(dv.getUint32(base+cp),cb);}walk(dv.getUint32(base+h+8),cb);}
+  else if(t===13){for(let c=0;c<nc;c++){let p=base+dv.getUint16(base+h+8+c*2);const[pl,a]=varint(p);p+=a;const[rid,b2]=varint(p);p+=b2;cb(rid,record(payload(pgno,p,pl)));}}}
+ const tables={};walk(1,(rid,r)=>{if(r[0]==='table')tables[String(r[1]).toUpperCase()]={root:r[3],sql:r[4]};});
+ function rows(name){const T=tables[name.toUpperCase()];if(!T)return null;const cols=/\(([\s\S]*)\)/.exec(T.sql)[1].split(',').map(s=>s.trim().split(/\s+/)[0].replace(/["`\[\]]/g,'')).filter(c=>!/^(primary|unique|constraint|check|foreign)$/i.test(c));
+  const out=[];walk(T.root,(rid,r)=>{const o={};cols.forEach((c,k)=>{let v=r[k];if(v===null&&/^id$/i.test(c))v=rid;o[c.toLowerCase()]=v instanceof Uint8Array?txt(v):v;});out.push(o);});return out;}
+ return{tables:Object.keys(tables),rows};}
+/* ===== הערות PDF (Text / Highlight / FreeText וכו') ===== */
+async function inflate(bytes){const ds=new DecompressionStream('deflate');const s=new Blob([bytes]).stream().pipeThrough(ds);return new Uint8Array(await new Response(s).arrayBuffer());}
+function pdfStr(s){/* (..) או <..> → טקסט */ if(s==null)return'';let bytes=[];
+ if(s[0]==='<'){const h=s.slice(1,-1).replace(/\s/g,'');for(let k=0;k<h.length;k+=2)bytes.push(parseInt((h.substr(k,2)+'0').slice(0,2),16));}
+ else{const t=s.slice(1,-1);for(let k=0;k<t.length;k++){let c=t[k];if(c==='\\'){c=t[++k];const m={n:10,r:13,t:9,b:8,f:12,'(':40,')':41,'\\':92};if(c in m)bytes.push(m[c]);else if(/[0-7]/.test(c)){let o=c;while(o.length<3&&/[0-7]/.test(t[k+1]))o+=t[++k];bytes.push(parseInt(o,8)&255);}else if(c==='\r'||c==='\n'){if(c==='\r'&&t[k+1]==='\n')k++;}else bytes.push(c.charCodeAt(0));}else bytes.push(c.charCodeAt(0)&255);}}
+ const b=new Uint8Array(bytes);if(b[0]===254&&b[1]===255)return new TextDecoder('utf-16be').decode(b.slice(2));if(b[0]===239&&b[1]===187&&b[2]===191)return new TextDecoder().decode(b.slice(3));
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(_){return String.fromCharCode(...b);}}
+function dictVal(d,key){const re=new RegExp('/'+key+'\\s*');const m=re.exec(d);if(!m)return null;let p=m.index+m[0].length;const c=d[p];
+ if(c==='('){let dep=0,k=p;for(;k<d.length;k++){if(d[k]==='\\'){k++;continue;}if(d[k]==='(')dep++;else if(d[k]===')'){dep--;if(!dep)break;}}return d.slice(p,k+1);}
+ if(c==='<'&&d[p+1]!=='<'){return d.slice(p,d.indexOf('>',p)+1);}
+ if(c==='['){let dep=0,k=p;for(;k<d.length;k++){if(d[k]==='[')dep++;else if(d[k]===']'){dep--;if(!dep)break;}}return d.slice(p,k+1);}
+ const r=/^(\d+\s+\d+\s+R|\/[^\s\/<>\[\]()]+|[-\d.]+|true|false)/.exec(d.slice(p));return r?r[1]:null;}
+async function readPdfAnnots(buf){const u=new Uint8Array(buf);let S='';for(let k=0;k<u.length;k+=65536)S+=String.fromCharCode.apply(null,u.subarray(k,k+65536));
+ const objs=new Map();const re=/(\d+)\s+(\d+)\s+obj\b([\s\S]*?)endobj/g;let m;
+ while(m=re.exec(S)){let body=m[3];const si=body.indexOf('stream');let dict=si>=0?body.slice(0,si):body;
+  if(si>=0&&/\/Type\s*\/ObjStm/.test(dict)){let st=si+6;if(S[m.index+m[0].indexOf(body)+st]==='\r')st++;st++;const start=m.index+m[0].indexOf(body)+st;const len=+(dictVal(dict,'Length')||0);
+   let raw=u.subarray(start,start+(len||(body.indexOf('endstream')-st)));try{if(/FlateDecode/.test(dict))raw=await inflate(raw);const txt=String.fromCharCode.apply(null,raw);const N=+dictVal(dict,'N'),F=+dictVal(dict,'First');
+    const hdr=txt.slice(0,F).trim().split(/\s+/).map(Number);for(let k=0;k<N;k++){const on=hdr[2*k],off=hdr[2*k+1],nx=k+1<N?hdr[2*k+3]:txt.length-F;objs.set(on,txt.slice(F+off,F+nx));}}catch(_){}}
+  objs.set(+m[1],dict);}
+ const ref=v=>v&&/^(\d+)\s+\d+\s+R$/.exec(v)?+/^(\d+)/.exec(v)[1]:null;
+ /* סדר עמודים */
+ const pages=[];const root=[...objs.entries()].find(([k,v])=>/\/Type\s*\/Catalog/.test(v));
+ function walkP(n,depth){if(depth>50)return;const d=objs.get(n)||'';if(/\/Type\s*\/Pages/.test(d)){const kids=(dictVal(d,'Kids')||'').match(/\d+\s+\d+\s+R/g)||[];kids.forEach(x=>walkP(ref(x),depth+1));}else pages.push(n);}
+ if(root){const pr=ref(dictVal(root[1],'Pages'));if(pr)walkP(pr,0);}
+ const pageOf=new Map();pages.forEach((n,k)=>{const d=objs.get(n)||'';const a=dictVal(d,'Annots');let list=[];if(a&&a[0]==='[')list=a.match(/\d+\s+\d+\s+R/g)||[];else if(ref(a)){const arr=objs.get(ref(a))||'';list=arr.match(/\d+\s+\d+\s+R/g)||[];}list.forEach(x=>pageOf.set(ref(x),k+1));});
+ const out=[];for(const[n,d]of objs){const st=/\/Subtype\s*\/(Text|Highlight|FreeText|Underline|StrikeOut|Squiggly|Ink|Square|Circle|Note|Caret)\b/.exec(d);if(!st||!/\/Annot\b|\/Rect/.test(d))continue;
+  let c=dictVal(d,'Contents');let contents=c?pdfStr(c):'';const irt=ref(dictVal(d,'IRT'));const pg=pageOf.get(n)||(()=>{const p=ref(dictVal(d,'P'));const k=pages.indexOf(p);return k>=0?k+1:null;})();
+  const t=dictVal(d,'T'),dt=dictVal(d,'M')||dictVal(d,'CreationDate');const col=dictVal(d,'C');
+  out.push({obj:n,type:st[1],page:pg,text:contents,author:t?pdfStr(t):'',date:dt?pdfStr(dt):'',irt,color:col});}
+ /* תשובות (IRT) מצורפות להערת האב */
+ const by=new Map(out.map(a=>[a.obj,a]));for(const a of out)if(a.irt&&by.get(a.irt)&&a.text){const p=by.get(a.irt);p.text=(p.text?p.text+'\n':'')+a.text;a.merged=true;}
+ return{pages:pages.length,annots:out.filter(a=>!a.merged&&(a.text||a.type!=='Text'))};}
+
+/* ===== מסד הנתונים של האפליקציה (אותו מסד, בלי לשנות מבנה) ===== */
+let DB=null;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('otzaria_my2',1);let up=false;
+ r.onupgradeneeded=e=>{up=true;e.target.transaction.abort();};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(up?'nodb':r.error);r.onblocked=()=>rej('blocked');});}
+const tx=(s,m)=>DB.transaction(s,m).objectStore(s);
+const P_=r=>new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error);});
+const dall=s=>P_(tx(s,'readonly').getAll());const dget=(s,k)=>P_(tx(s,'readonly').get(k));const dput=(s,o)=>P_(tx(s,'readwrite').put(o));const ddel=(s,k)=>P_(tx(s,'readwrite').delete(k));
+const $=q=>document.querySelector(q);
+function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms);}
+function save(name,text,type='application/json'){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+/* ===== מצב ===== */
+let META=[],CAT=[],BYID=new Map();
+let ITEMS=[];           /* הערות לייבוא */
+let GROUPS=new Map();   /* key -> {key,label,count,sample,book,how} */
+const LS=k=>JSON.parse(localStorage.getItem(k)||'null');const LSset=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let MAP=LS('imp_map')||{},RULES=LS('imp_rules')||[],MANUAL=LS('imp_manual')||{};
+let COLMAP=LS('imp_colmap')||{1:1,2:2,3:3,12:4};
+const BCACHE=new Map();
+async function getBook(id){if(BCACHE.has(id))return BCACHE.get(id);const t=await dget('texts',id);if(!t)return null;const B=bookIndex(t.text);BCACHE.set(id,B);if(BCACHE.size>40)BCACHE.delete(BCACHE.keys().next().value);return B;}
+/* ===== אתחול ===== */
+(async()=>{try{DB=await openDB();META=await dall('meta');CAT=prepCatalog(META);META.forEach(m=>BYID.set(m.id,m));
+ $('#libst').textContent=`${META.length.toLocaleString()} ספרים בספרייה. ההערות ייכנסו ישירות לאפליקציה.`;
+ if(!META.length)$('#libst').textContent='אין עדיין ספרים בספרייה. הורד ספרים באפליקציה, ואחר כך חזור לכאן.';}
+ catch(e){$('#libst').innerHTML='<span class="bad">לא נמצאה ספריית האפליקציה בדפדפן הזה.</span> צריך לפתוח את הדף הזה מאותו אתר ובאותו דפדפן שבו פותחים את האפליקציה (אותה תיקייה של index.html).';}})();
+/* ===== שלב 1: קבצים ===== */
+$('#fin').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let msg=[];
+ for(const f of fs){try{const buf=await f.arrayBuffer();const head=new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0,16)));
+  if(head.startsWith('SQLite format 3')){const db=readSQLite(buf);const rows=db.rows('COMMENT');if(!rows)throw new Error('אין טבלת COMMENT. טבלאות: '+db.tables.join(', '));addBI(rows,f.name);msg.push(`${f.name}: ${rows.length} רשומות`);}
+  else if(head.startsWith('%PDF')){const r=await readPdfAnnots(buf);addPDF(r,f.name);msg.push(`${f.name}: ${r.annots.length} הערות PDF ב-${r.pages} עמודים`);}
+  else{const t=new TextDecoder().decode(buf).replace(/^\uFEFF/,'');let rows;
+   const tt=t.trim();if(tt.startsWith('{')&&/"app"\s*:\s*"otz-import"/.test(tt.slice(0,200))){const d=JSON.parse(tt);loadReady(d);msg.push(`${f.name}: קובץ ייבוא מוכן, ${d.notes.length} הערות`);continue;}
+   if(tt.startsWith('['))rows=JSON.parse(tt);else rows=tt.split(/\r?\n/).filter(Boolean).map(l=>JSON.parse(l));
+   if(!rows.length||!('src_internal' in rows[0]))throw new Error('המבנה לא מוכר');addBI(rows,f.name);msg.push(`${f.name}: ${rows.length} רשומות`);}}
+  catch(err){msg.push(`${f.name}: לא נקרא (${err.message||err})`);}}
+ $('#finst').textContent=msg.join(' · ');if(ITEMS.length){autoMap();renderMap();$('#c2').hidden=false;$('#c3').hidden=false;}};
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36);}
+function addBI(rows,fname){const seen=new Set(ITEMS.map(x=>x.uid));
+ for(const r of rows){const uid='bi:'+[r.id,r.auth,r.book,r.doc,r.piska,r.mishpat,r.word,hash(String(r.cmnt||'')+r.type)].join('.');if(seen.has(uid))continue;seen.add(uid);
+  if(r.map===1){ITEMS.push({uid,kind:'tif',rec:r,key:null,status:'tif',why:'הערה על דף סרוק (TIF) — אין טקסט להצמיד אליו',src:r.source});continue;}
+  const P=parseLoc(r);const c=parseCmnt(r.cmnt);ITEMS.push({uid,kind:'bi',rec:r,P,key:P.key,note:c.text,links:c.links,hl:r.type===7,status:'new',src:r.source,mila:r.mila});
+  if(!GROUPS.has(P.key))GROUPS.set(P.key,{key:P.key,label:P.cat+' › '+P.work,count:0,sample:r,book:null,how:''});GROUPS.get(P.key).count++;}}
+function addPDF(r,fname){const key='PDF|'+fname;if(!GROUPS.has(key))GROUPS.set(key,{key,label:'PDF › '+fname,count:0,sample:{src_internal:',' ,source:fname.replace(/\.pdf$/i,'')},book:null,how:'',pdf:true});
+ for(const a of r.annots){const uid='pdf:'+fname+':'+a.obj;ITEMS.push({uid,kind:'pdf',key,rec:{page:a.page,type:a.type,date:a.date},note:a.text||'',links:[],hl:!a.text,status:'new',src:`${fname} — עמוד ${a.page??'?'} (${a.type})`,mila:''});GROUPS.get(key).count++;}}
+/* ===== שלב 2: התאמת ספרים ===== */
+function autoMap(){let n=0;
+ for(const g of GROUPS.values()){if(MAP[g.key]&&BYID.has(MAP[g.key])){g.book=MAP[g.key];g.how=g.how||'נקבע';continue;}if(g.pdf)continue;
+  for(const r of RULES){const b=applyRule(r,g.sample,CAT);if(b){g.book=b.id;g.how='לפי כלל';n++;break;}}if(g.book)continue;
+  const s=suggest(CAT,g.sample,3);if(s.length&&s[0].sc>=0.86&&(!s[1]||s[0].sc-s[1].sc>=0.15)){g.book=s[0].b.id;g.how='אוטומטי';n++;}}
+ return n;}
+function setMap(key,bookId,learn){const g=GROUPS.get(key);g.book=bookId||null;g.how=bookId?'נקבע':'';if(bookId)MAP[key]=bookId;else delete MAP[key];LSset('imp_map',MAP);
+ if(bookId&&learn&&!g.pdf){const b=CAT.find(x=>x.id===bookId);const r=b&&inferRule(g.sample,b);
+  if(r&&r.prefix!==undefined){RULES=RULES.filter(x=>!(x.cat===r.cat&&x.prefix===r.prefix));RULES.unshift(r);LSset('imp_rules',RULES);
+   let n=0;for(const o of GROUPS.values()){if(o.pdf||o.how==='נקבע')continue;const ob=applyRule(r,o.sample,CAT);if(ob&&ob.id!==o.book){o.book=ob.id;o.how='לפי כלל';n++;}}
+   if(n)toast(`הותאמו לבד עוד ${n} חיבורים מאותו אוסף`);}}
+ ITEMS.forEach(it=>{if(it.key===key&&it.status!=='man')it.status='new';});}
+function bookLabel(id){const m=BYID.get(id);return m?m.title:'';}
+function renderMap(){const gs=[...GROUPS.values()].sort((a,b)=>(!!a.book-!!b.book)||b.count-a.count);let ok=0;
+ $('#mtb').innerHTML=gs.map(g=>{if(g.book)ok++;const sug=g.pdf?[]:suggest(CAT,g.sample,6);const opts=[`<option value="">— לא נקבע —</option>`];
+  const ids=new Set();if(g.book){opts.push(`<option value="${esc(g.book)}" selected>${esc(bookLabel(g.book))} · ${esc(folderShort(g.book))}</option>`);ids.add(g.book);}
+  for(const s of sug)if(!ids.has(s.b.id)){ids.add(s.b.id);opts.push(`<option value="${esc(s.b.id)}">${esc(s.b.title)} · ${esc(folderShort(s.b.id))}</option>`);}
+  opts.push(`<option value="?">חיפוש בכל הספרייה…</option>`);
+  const how=g.book?`<span class="tag ${g.how==='אוטומטי'?'rev':'ok'}">${g.how}</span>`:'<span class="tag bad">לא נקבע</span>';
+  return`<tr><td><b>${esc(g.label)}</b>${how}<div class="mut">${esc(g.sample.source||'')}</div></td><td>${g.count}</td><td><select data-k="${esc(g.key)}" aria-label="ספר עבור ${esc(g.label)}">${opts.join('')}</select></td></tr>`;}).join('');
+ $('#mapst').textContent=`${ok} מתוך ${gs.length} חיבורים מותאמים`;$('#c4').hidden=false;renderColMap();}
+const folderShort=id=>{const m=BYID.get(id);return m?(m.folder||'').split('/').slice(-2).join(' / '):'';};
+$('#mtb').addEventListener('change',e=>{const s=e.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k;
+ if(s.value==='?'){pickBook(GROUPS.get(k).sample.source||'',id=>{if(id){setMap(k,id,true);}renderMap();});return;}
+ setMap(k,s.value,true);renderMap();});
+$('#bauto').onclick=()=>{for(const g of GROUPS.values())if(g.how!=='נקבע'){g.book=null;g.how='';}const n=autoMap();renderMap();toast(`זוהו אוטומטית ${n}`);};
+$('#bmexp').onclick=()=>save('התאמות-ייבוא.json',JSON.stringify({app:'otz-import-map',map:MAP,rules:RULES,manual:MANUAL,colmap:COLMAP}));
+$('#bmimp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());Object.assign(MAP,d.map||{});RULES=[...(d.rules||[]),...RULES];Object.assign(MANUAL,d.manual||{});if(d.colmap)COLMAP=d.colmap;
+ LSset('imp_map',MAP);LSset('imp_rules',RULES);LSset('imp_manual',MANUAL);LSset('imp_colmap',COLMAP);autoMap();renderMap();toast('ההתאמות נטענו');}catch(_){toast('הקובץ אינו תקין');}e.target.value='';};
+/* בוחר ספר מכל הספרייה */
+function pickBook(q,cb){openPanel(`<h3 style="margin:0 0 8px">בחירת ספר</h3><input type="search" id="pbq" value="${esc(tnorm(q))}" style="width:100%" aria-label="חיפוש ספר"><div id="pbr" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button class="btn" type="button" id="pbx">ביטול</button></div>`);
+ const run=()=>{const qs=tokSet($('#pbq').value);const r=CAT.map(b=>({b,sc:simScore(qs,b.tt.concat(b.ft))})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,40);
+  $('#pbr').innerHTML=r.map(x=>`<a class="btn" style="display:block;margin-bottom:4px;text-align:right" data-id="${esc(x.b.id)}">${esc(x.b.title)} <span class="mut">${esc(x.b.folder)}</span></a>`).join('')||'<div class="mut">לא נמצא. אולי הספר לא הורד עדיין לאפליקציה.</div>';};
+ $('#pbq').oninput=run;run();$('#pbr').onclick=e=>{const a=e.target.closest('[data-id]');if(a){closePanel();cb(a.dataset.id);}};$('#pbx').onclick=()=>{closePanel();cb(null);};}
+/* ===== שלב 3: הצבה ===== */
+let FLT='all';
+$('#brun').onclick=async()=>{const btn=$('#brun');btn.disabled=true;const todo=ITEMS.filter(x=>x.kind!=='tif');let k=0;
+ const byBook=new Map();for(const it of todo){if(MANUAL[it.uid]){Object.assign(it,MANUAL[it.uid],{status:'man',why:'נקבע ידנית'});continue;}
+  const g=GROUPS.get(it.key);if(!g||!g.book){it.status='fail';it.why='לא נקבע ספר';it.book=null;continue;}
+  if(it.kind==='pdf'){it.status='fail';it.book=g.book;it.line=null;it.why='הערת PDF — יש לקבוע מקום (עמוד '+(it.rec.page??'?')+')';continue;}
+  (byBook.get(g.book)||byBook.set(g.book,[]).get(g.book)).push(it);}
+ const total=[...byBook.values()].reduce((a,b)=>a+b.length,0);
+ for(const[bid,arr]of byBook){const B=await getBook(bid);
+  for(const it of arr){k++;if(!B){it.status='fail';it.why='הספר לא נמצא בספרייה';continue;}
+   const pl=place(B,it.rec,it.P);it.book=bid;it.line=pl.line;it.range=pl.range;it.status=pl.status;it.why=pl.why;it.path=pl.path;
+   if(it.hl&&pl.range)it.range=extendRange(B,pl,it.rec);}
+  $('#pbar').style.width=(k/total*100)+'%';$('#runst').textContent=`${k}/${total}`;await new Promise(r=>setTimeout(r,0));}
+ /* קישורים פנימיים בתוך ההערות */
+ for(const it of ITEMS)if(it.links&&it.links.length)for(const l of it.links){l.res=null;const P=parseLoc(l.rec);const g=GROUPS.get(P.key);let bid=g&&g.book||MAP[P.key];
+  if(!bid){for(const r of RULES){const b=applyRule(r,l.rec,CAT);if(b){bid=b.id;break;}}}
+  if(!bid){const s=suggest(CAT,l.rec,2);if(s.length&&s[0].sc>=0.86&&(!s[1]||s[0].sc-s[1].sc>=0.15))bid=s[0].b.id;}
+  if(bid){const B=await getBook(bid);if(B){const L=locate(B,P.loc,P.amud);if(L.got>0||!P.loc.length)l.res={book:bid,line:Math.min(L.a+(/^\s*<h/i.test(B.lines[L.a]||'')?1:0),B.lines.length-1),label:l.label};}}}
+ btn.disabled=false;renderList();};
+const ST={ok:['ודאי','ok'],rev:['לבדיקה','rev'],man:['נקבע ידנית','ok'],fail:['לא שובץ','bad'],tif:['דף סרוק','bad'],skip:['דילוג','mut'],new:['טרם הוצב','mut']};
+function renderList(){const cnt={};ITEMS.forEach(x=>cnt[x.status]=(cnt[x.status]||0)+1);
+ $('#flt').innerHTML=[['all','הכול',ITEMS.length],...Object.keys(ST).filter(s=>cnt[s]).map(s=>[s,ST[s][0],cnt[s]])].map(([s,l,n])=>`<button type="button" class="stat ${FLT===s?'on':''} ${ST[s]?ST[s][1]:''}" data-f="${s}">${l}: ${n}</button>`).join('');
+ const q=($('#lq')||{}).value||'';const L=ITEMS.filter(x=>(FLT==='all'||x.status===FLT)&&(!q||(x.src+' '+(x.mila||'')+' '+(x.note||'')).includes(q)));const lim=+($('#list').dataset.lim||150);
+ Promise.all(L.slice(0,lim).map(itemHTML)).then(h=>{$('#list').innerHTML=h.join('')+(L.length>lim?`<button class="btn" type="button" id="more">עוד ${L.length-lim}</button>`:'');});
+ $('#runst').textContent=`ודאי ${cnt.ok||0} · לבדיקה ${cnt.rev||0} · ידני ${cnt.man||0} · לא שובץ ${(cnt.fail||0)+(cnt.tif||0)}`;}
+async function itemHTML(it){let place='';
+ if(it.book&&it.line!=null){const B=await getBook(it.book);if(B){const v=vis(B,it.line);let s=v,pre='';if(it.range){const a=Math.max(0,it.range.s-70),b=Math.min(v.length,it.range.e+70);s=(a?'…':'')+esc(v.slice(a,it.range.s))+'<mark>'+esc(v.slice(it.range.s,it.range.e))+'</mark>'+esc(v.slice(it.range.e,b))+(b<v.length?'…':'');}else s=esc(v.slice(0,160))+(v.length>160?'…':'');
+  place=`<div class="mut">${esc(bookLabel(it.book))}${it.path&&it.path.length?' › '+esc(it.path.join(' › ')):''} · שורה ${it.line+1}</div><div class="txt">${s}</div>`;}}
+ const st=ST[it.status]||ST.new;const can=true;
+ return`<div class="it" data-u="${esc(it.uid)}"><div><span class="src">${esc(it.src||'')}</span><span class="tag ${st[1]}">${st[0]}</span>${it.hl?'<span class="tag mut">הדגשה</span>':''}${it.why?` <span class="mut">${esc(it.why)}</span>`:''}</div>
+ ${it.mila?`<div class="mut">מילים מסומנות: ${esc(it.mila)}</div>`:''}${it.note?`<div class="nt">${esc(it.note.replace(/\[\[(\d+)\]\]/g,(m,k)=>'['+(it.links[k-1]?it.links[k-1].label:'')+']'))}</div>`:''}${place}
+ <div class="row" style="margin-top:6px">${it.status==='rev'?'<button class="btn" type="button" data-a="ok">✓ נכון</button>':''}${can?'<button class="btn" type="button" data-a="set">קביעת מקום</button>':''}${it.status==='skip'?'<button class="btn" type="button" data-a="un">החזרה</button>':'<button class="btn" type="button" data-a="skip">דילוג</button>'}</div></div>`;}
+$('#lq').oninput=()=>{clearTimeout(renderList.t);renderList.t=setTimeout(renderList,250);};
+$('#flt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){FLT=b.dataset.f;$('#list').dataset.lim=150;renderList();}};
+$('#list').addEventListener('click',e=>{if(e.target.id==='more'){$('#list').dataset.lim=+($('#list').dataset.lim||150)+150;renderList();return;}
+ const b=e.target.closest('[data-a]');if(!b)return;const it=ITEMS.find(x=>x.uid===b.closest('.it').dataset.u);const a=b.dataset.a;
+ if(a==='ok'){it.status='man';it.why='אושר';MANUAL[it.uid]={book:it.book,line:it.line,range:it.range};LSset('imp_manual',MANUAL);renderList();}
+ else if(a==='skip'){it.prev=it.status;it.status='skip';renderList();}else if(a==='un'){it.status=it.prev||'new';renderList();}
+ else if(a==='set')placer(it);});
+/* ===== קביעת מקום ידנית: ספר → תוכן עניינים → שורה → מילים ===== */
+function openPanel(h){$('#plb').innerHTML=h;$('#pl').classList.add('on');}
+function closePanel(){$('#pl').classList.remove('on');$('#plb').innerHTML='';}
+$('#pl').addEventListener('click',e=>{if(e.target.id==='pl')closePanel();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pl').classList.contains('on'))closePanel();});
+async function placer(it){let bid=it.book||(GROUPS.get(it.key)||{}).book;let sel={line:it.line,range:it.range};
+ const draw=async()=>{if(!bid){pickBook(it.src||'',id=>{if(id){bid=id;draw();}});return;}const B=await getBook(bid);if(!B){toast('הספר לא נמצא');return;}
+  const P=it.P||{loc:[],amud:null};const L=locate(B,P.loc||[],P.amud);let a=sel.line!=null?sel.line:L.a;
+  openPanel(`<div class="row"><b>${esc(it.src||'')}</b><span class="sp" style="flex:1"></span><button class="btn" type="button" id="pcb">ספר אחר</button></div>
+   ${it.mila?`<div class="mut">מילים מסומנות: ${esc(it.mila)}</div>`:''}${it.note?`<div class="mut" style="max-height:3em;overflow:hidden">${esc(it.note)}</div>`:''}
+   <div class="row" style="margin:6px 0"><b>${esc(bookLabel(bid))}</b><input type="search" id="pfq" placeholder="חיפוש מילים בספר" value="${esc(it.mila||'')}" style="flex:1;min-width:140px" aria-label="חיפוש בספר"><button class="btn" type="button" id="pfb">חיפוש</button></div>
+   <div class="cols"><div class="toc" id="ptoc" style="max-height:55vh;overflow:auto"></div><div><div class="mut" id="phint">לחץ על מילה ראשונה ואחר כך על המילה האחרונה. לחיצה על מספר השורה = כל השורה.</div><div class="lines" id="plines" style="max-height:55vh;overflow:auto"></div></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn p" type="button" id="pok">שמירת המקום</button><button class="btn" type="button" id="px">ביטול</button><span id="psel" class="mut"></span></div>`);
+  $('#ptoc').innerHTML=B.toc.map((t,k)=>`<a data-i="${t.i}" style="padding-right:${(t.h-1)*12+4}px">${esc(t.t)}</a>`).join('')||'<span class="mut">אין כותרות</span>';
+  const showFrom=i=>{let s=i;for(let k=B.toc.length-1;k>=0;k--)if(B.toc[k].i<=i){s=B.toc[k].i;break;}const e=Math.min(B.lines.length,Math.max(s+60,i+30));
+   let h='';for(let j=s;j<e;j++){const raw=B.lines[j];if(/^\s*<h/i.test(raw)){h+=`<div class="ln hd" data-l="${j}">${esc(vis(B,j))}</div>`;continue;}
+    const v=vis(B,j);const T=toks(v);let p=0,out='';T.forEach((t,k)=>{out+=esc(v.slice(p,t.s))+`<span class="w" data-l="${j}" data-s="${t.s}" data-e="${t.e}">${esc(v.slice(t.s,t.e))}</span>`;p=t.e;});out+=esc(v.slice(p));
+    h+=`<div class="ln${j===sel.line?' cur':''}" data-l="${j}"><button type="button" class="btn" style="padding:0 6px;font-size:12px" data-ln="${j}">${j+1}</button> ${out}</div>`;}
+   $('#plines').innerHTML=h;mark();const c=$('#plines').querySelector(`.ln[data-l="${sel.line}"]`);if(c)c.scrollIntoView({block:'center'});};
+  const mark=()=>{$('#plines').querySelectorAll('.w').forEach(w=>{const l=+w.dataset.l,s=+w.dataset.s;w.classList.toggle('s',!!(sel.range&&l===sel.line&&s>=sel.range.s&&s<sel.range.e));});
+   $('#psel').textContent=sel.line==null?'לא נבחר מקום':sel.range?`שורה ${sel.line+1}, מילים נבחרו`:`שורה ${sel.line+1} (כל השורה)`;};
+  showFrom(a);let first=null;
+  $('#ptoc').onclick=e=>{const x=e.target.closest('[data-i]');if(x)showFrom(+x.dataset.i);};
+  $('#plines').onclick=e=>{const n=e.target.closest('[data-ln]');if(n){sel={line:+n.dataset.ln,range:null};first=null;$('#plines').querySelectorAll('.ln').forEach(x=>x.classList.toggle('cur',+x.dataset.l===sel.line));mark();return;}
+   const w=e.target.closest('.w');if(!w)return;const l=+w.dataset.l,s=+w.dataset.s,en=+w.dataset.e;
+   if(!first||first.l!==l){first={l,s,e:en};sel={line:l,range:{s,e:en}};}else{sel={line:l,range:{s:Math.min(first.s,s),e:Math.max(first.e,en)}};first=null;}
+   $('#plines').querySelectorAll('.ln').forEach(x=>x.classList.toggle('cur',+x.dataset.l===l));mark();};
+  $('#pfb').onclick=()=>{const q=$('#pfq').value.trim();if(!q)return;const f=findWords(B,0,B.lines.length,q,0);if(!f.length){toast('לא נמצא');return;}
+   const cur=sel.line??-1;const nx=f.slice().sort((x,y)=>x.line-y.line).find(x=>x.line>cur)||f.slice().sort((x,y)=>x.line-y.line)[0];sel={line:nx.line,range:{s:nx.s,e:nx.e}};showFrom(nx.line);toast(`נמצאו ${f.length} מופעים`);};
+  $('#pcb').onclick=()=>pickBook(it.src||'',id=>{if(id){bid=id;sel={line:null,range:null};}draw();});
+  $('#px').onclick=closePanel;
+  $('#pok').onclick=()=>{if(sel.line==null){toast('בחר שורה או מילים');return;}it.book=bid;it.line=sel.line;it.range=sel.range;it.status='man';it.why='נקבע ידנית';
+   MANUAL[it.uid]={book:bid,line:sel.line,range:sel.range};LSset('imp_manual',MANUAL);closePanel();renderList();};};
+ draw();}
+/* ===== שלב 4: ייבוא ===== */
+function renderColMap(){const used=[...new Set(ITEMS.filter(x=>x.rec&&x.rec.mark_col!=null).map(x=>x.rec.mark_col))].sort((a,b)=>a-b);
+ $('#colmap').innerHTML=used.length?'<span class="mut">צבעי הדגשה מבר-אילן ← צבע באפליקציה:</span>'+used.map(c=>`<label>קוד ${c} <select data-cm="${c}">${[1,2,3,4].map(v=>`<option value="${v}" ${+COLMAP[c]===v?'selected':''}>צבע ${v}</option>`).join('')}</select></label>`).join(''):'';}
+$('#colmap').addEventListener('change',e=>{const s=e.target.closest('[data-cm]');if(s){COLMAP[s.dataset.cm]=+s.value;LSset('imp_colmap',COLMAP);}});
+function ymd(d){const m=/^(\d\d)(\d\d)(\d\d)$/.exec(d||'');if(!m)return Date.now();const t=new Date(2000+ +m[1],+m[2]-1,+m[3]).getTime();return isNaN(t)?Date.now():t;}
+function buildNotes(){const inclRev=$('#oRev').checked,tag=$('#oTag').value.trim(),colN=$('#oNoteCol').checked;const out=[];
+ for(const it of ITEMS){if(!(it.status==='ok'||it.status==='man'||(inclRev&&it.status==='rev')))continue;if(it.line==null||!it.book)continue;
+  let note=it.note||'';const links=[];
+  if(it.links&&it.links.length){note=note.replace(/\[\[(\d+)\]\]/g,(m,k)=>{const l=it.links[k-1];if(!l)return'';if(l.res){links.push(l.res);return`[[${links.length}]]`;}return l.label;});}
+  const col=it.rec&&it.rec.mark_col!=null?(+COLMAP[it.rec.mark_col]||1):1;const color=it.hl?col:(colN?col:0);
+  const tags=[];if(tag)tags.push(tag);if(it.status==='rev')tags.push('לבדיקה');
+  out.push({book:it.book,line:it.line,range:it.range||null,color,note,tags,created:it.kind==='bi'?ymd(it.rec.date):Date.now(),links,imp:null,orig:it.kind==='bi'?it.rec:it.rec,uid:it.uid});}
+ return out;}
+function loadReady(d){const t=$('#c4');t.hidden=false;READY=d.notes;$('#impst').textContent=`נטען קובץ ייבוא מוכן: ${d.notes.length} הערות. לחץ "ייבוא לאפליקציה".`;}
+let READY=null;
+$('#bimp').onclick=async()=>{if(!DB){toast('הספרייה לא נמצאה');return;}const list=READY||buildNotes();if(!list.length){toast('אין הערות מוכנות לייבוא');return;}
+ const ex=await dall('notes');const sig=n=>[n.book,n.line,JSON.stringify(n.range||null),n.note||'',n.color||0].join('|');const have=new Set(ex.map(sig));const haveU=new Set(ex.map(n=>n.uid).filter(Boolean));
+ const batch='imp'+Date.now();let c=0,dup=0,miss=0;
+ for(const n of list){if(!BYID.has(n.book)){miss++;continue;}if(have.has(sig(n))||(n.uid&&haveU.has(n.uid))){dup++;continue;}const o={...n,imp:batch};delete o.id;await dput('notes',o);have.add(sig(n));c++;}
+ LSset('imp_last',batch);$('#impst').textContent=`יובאו ${c} הערות. ${dup?dup+' כבר היו קיימות ולא יובאו שוב. ':''}${miss?miss+' שייכות לספרים שאינם בספרייה במכשיר הזה. ':''}בתוך האפליקציה: לשונית הערות, תגית "${$('#oTag').value}".`;toast(`יובאו ${c} הערות`);};
+$('#bready').onclick=()=>{const list=buildNotes();if(!list.length){toast('אין הערות מוכנות');return;}save(`ייבוא-הערות-${list.length}.json`,JSON.stringify({app:'otz-import',v:1,date:new Date().toISOString(),notes:list}));
+ $('#impst').textContent='נשמר. באייפד: פתח את דף הייבוא באותו אתר, טען את הקובץ הזה ולחץ "ייבוא לאפליקציה". כך ההערות נוספות בלי לדרוס הערות קיימות.';};
+$('#bun').onclick=()=>{const L=ITEMS.filter(x=>!(x.status==='ok'||x.status==='man'||($('#oRev').checked&&x.status==='rev')));if(!L.length){toast('הכול שובץ');return;}
+ save('הערות-שלא-שובצו.txt','\ufeff'+L.map(x=>`${x.src}\n${x.mila?'מילים: '+x.mila+'\n':''}${(ST[x.status]||ST.new)[0]}${x.why?' — '+x.why:''}\n${(x.note||'').replace(/\[\[(\d+)\]\]/g,(m,k)=>'['+((x.links||[])[k-1]||{}).label+']')}\n`).join('\n---\n'),'text/plain;charset=utf-8');};
+$('#bundo').onclick=async()=>{const b=LS('imp_last');if(!b||!DB){toast('אין ייבוא לבטל');return;}if(!confirm('למחוק את כל ההערות מהייבוא האחרון?'))return;let c=0;for(const n of await dall('notes'))if(n.imp===b){await ddel('notes',n.id);c++;}localStorage.removeItem('imp_last');$('#impst').textContent=`נמחקו ${c} הערות מהייבוא האחרון.`;};
+</script>
+</body>
+</html>
