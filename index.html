@@ -304,8 +304,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 /* סדר שורשי הספרים כפי שמוגדר באריזת ספריית אוצריא (מקור מאוחר דורס מוקדם) */
 const ROOTS=['Ben-YehudaToOtzaria/ספרים/אוצריא','DictaToOtzaria/ערוך/ספרים/אוצריא','OnYourWayToOtzaria/ספרים/אוצריא','OraytaToOtzaria/ספרים/אוצריא','tashmaToOtzaria/ספרים/אוצריא','sefariaToOtzaria/sefaria_export/ספרים/אוצריא','sefariaToOtzaria/sefaria_api/ספרים/אוצריא','MoreBooks/ספרים/אוצריא','KSK/ספרים/אוצריא','wikiJewishBooksToOtzaria/ספרים/אוצריא','wikisourceToOtzaria/ספרים/אוצריא','ToratEmetToOtzaria/ספרים/אוצריא','pninimToOtzaria/ספרים/אוצריא','National-LibraryToOtzaria/ספרים/אוצריא','yam-HaHachmaToOtzaria/ספרים/אוצריא','BeitAharonVeYisraelToOtzaria/ספרים/אוצריא'];
-const S=Object.assign({fs:21,theme:'auto',font:'serif',nik:0,swipe:1,resume:true,repo:{owner:'Otzaria',repo:'otzaria-library',branch:'main'},pos:{},last:null,lastBackup:0,hist:[],shist:[],seen:{},mirror:true,sef:false,allLinks:false,excl:[],tts:true,ttsVoice:'',ttsRate:1,voice:false,keys:true,kmap:null,cmode:'auto',me:null,stSeen:0},JSON.parse(localStorage.getItem('oz2_s')||'{}'));
+const S=Object.assign({fs:21,theme:'auto',font:'serif',nik:0,swipe:1,resume:true,repo:{owner:'Otzaria',repo:'otzaria-library',branch:'main'},pos:{},last:null,lastBackup:0,hist:[],shist:[],seen:{},mirror:true,sef:false,allLinks:true,excl:[],tts:true,ttsVoice:'',ttsRate:1,voice:false,keys:true,kmap:null,cmode:'auto',me:null,stSeen:0},JSON.parse(localStorage.getItem('oz2_s')||'{}'));
 const saveS=()=>localStorage.setItem('oz2_s',JSON.stringify(S));
+/* פעם אחת: גם מי שכבר השתמש באפליקציה עובר להצגת כל הקישורים */
+if(!S.linksV){S.allLinks=true;S.linksV=1;saveS();}
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ========== מסד נתונים במכשיר (IndexedDB) ========== */
@@ -473,11 +475,11 @@ class Pane{
   T.addEventListener('contextmenu',e=>{if(!T.classList.contains('selmode'))e.preventDefault();});
   T.addEventListener('click',e=>{if(sup){sup=false;return;}
    const go=e.target.closest('[data-go]');if(go){show(go.dataset.go);return;}
-   if(e.target.closest('[data-nb]')){openNoteFor(this,+e.target.closest('.ln').dataset.i);return;}
+   if(e.target.closest('[data-nb]')){const i=+e.target.closest('.ln').dataset.i;floatNote(this,this.notes.filter(x=>x.line===i&&x.note));return;}
    if(e.target.closest('[data-st]')){STY.openLine(this,+e.target.closest('.ln').dataset.i);return;}
    if(e.target.closest('[data-cm]')){showComm(this,+e.target.closest('.ln').dataset.i);return;}
    if(e.target.closest('[data-bl]')){showBL(this,+e.target.closest('.ln').dataset.i);return;}
-   const nu=e.target.closest('.nu');if(nu&&!T.classList.contains('selmode')&&!LINKING){const ln=nu.closest('.ln'),i=+ln.dataset.i,o=offsetIn(ln,nu.firstChild||nu,0);const n=this.notes.find(x=>x.line===i&&x.range&&x.note&&o>=x.range.s&&o<x.range.e);if(n){clearTimeout(single);editNote(this,n);return;}}
+   const nu=e.target.closest('.nu');if(nu&&!T.classList.contains('selmode')&&!LINKING){const ln=nu.closest('.ln'),i=+ln.dataset.i,o=offsetIn(ln,nu.firstChild||nu,0);const n=this.notes.find(x=>x.line===i&&x.range&&x.note&&o>=x.range.s&&o<x.range.e);if(n){clearTimeout(single);floatNote(this,[n]);return;}}
    if(T.classList.contains('selmode'))return;const ln=e.target.closest('.ln');if(!ln)return;const i=+ln.dataset.i,now=Date.now();
    if(lastTap.i===i&&now-lastTap.t<320){clearTimeout(single);lastTap={i:-1,t:0};hideBar();openNoteFor(this,i);return;}
    lastTap={i,t:now};clearTimeout(single);single=setTimeout(()=>selectLine(this,i),270);});
@@ -519,8 +521,14 @@ async function upsert(p,n){n.updated=Date.now();n.snip=n.snip||norm(p.lines[n.li
 function lineNote(p,i){return p.notes.find(n=>n.line===i&&!n.range)||{book:p.book.id,line:i,range:null,color:0,note:'',tags:[],created:Date.now()};}
 async function setLineColor(p,i,c){const n=lineNote(p,i);n.color=c;if(!c)for(const r of p.notes.filter(x=>x.line===i&&x.range&&!x.note)){await ddel('notes',r.id);p.notes=p.notes.filter(x=>x!==r);}await upsert(p,n);}
 function openNoteFor(p,i){const n=p.notes.find(x=>x.line===i&&!x.range&&x.note)||p.notes.find(x=>x.line===i&&x.note)||lineNote(p,i);editNote(p,n);}
+function floatNote(p,list){let f=$('#flt');if(!f){f=document.createElement('div');f.id='flt';f.setAttribute('role','dialog');f.style.cssText='position:fixed;z-index:60;left:12px;right:12px;bottom:80px;max-width:440px;max-height:45vh;overflow:auto;margin:auto;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.3)';document.body.appendChild(f);}
+ f.innerHTML=list.map((n,k)=>`<div style="margin-bottom:10px;line-height:1.6">${fmtNote(n)}<br><button type="button" class="btn" data-fe="${k}">עריכה</button></div>`).join('')+'<button type="button" class="btn p" data-fx>סגירה</button>';f.hidden=false;
+ f.onclick=e=>{const b=e.target.closest('[data-fe]');if(b){f.hidden=true;editNote(p,list[+b.dataset.fe]);}else if(e.target.closest('[data-fx]'))f.hidden=true;};}
+/* הקשה בשלוש אצבעות: שמירה וסגירה של ההערה */
+document.addEventListener('touchstart',e=>{if(e.touches.length===3&&$('#nt')&&$('#ov').classList.contains('on')){e.preventDefault();document.activeElement.blur();closeP();}},{passive:false,capture:true});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&$('#nt'))closeP();});
 async function allTags(){const s=new Set();(await dall('notes')).forEach(n=>(n.tags||[]).forEach(t=>s.add(t)));return[...s];}
-async function editNote(p,n){const tags=await allTags();let color=n.color;
+async function editNote(p,n){let color=n.color;
  const snip=n.range?base(p.lines[n.line]).slice(n.range.s,n.range.e):norm(p.lines[n.line]||'').slice(0,200);
  panel(`<h3>${ico('note')} הערה מקושרת</h3><div class="mut" style="margin-bottom:8px;font-family:var(--ff);font-size:16px">${esc(snip)}</div>
   <div class="row" style="margin-bottom:6px"><button class="btn" type="button" id="nbold" aria-label="הדגשה"><b>B</b> הדגשה</button><button class="btn" type="button" id="nlink">${ico('link')} קישור למקום מדויק</button></div>
@@ -528,12 +536,13 @@ async function editNote(p,n){const tags=await allTags();let color=n.color;
   <div id="nlks" style="margin-top:4px"></div>
   <div class="row" style="margin:8px 0"><span class="mut">צבע:</span>${[1,2,3,4].map(c=>`<button type="button" class="sw c${c}" data-nc="${c}" aria-label="צבע ${c}" style="${c===color?'outline:3px solid var(--pri2)':''}"></button>`).join('')}<button type="button" class="btn" data-nc="0">ללא</button></div>
   <input type="text" id="ntag" placeholder="תגיות, מופרדות בפסיק (למשל: לשיעור, קושיה)" value="${esc((n.tags||[]).join(', '))}" aria-label="תגיות">
-  <div style="margin:6px 0">${tags.map(t=>`<span class="chip" data-tg="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+  <div id="ntags" style="margin:6px 0"></div>
   ${S.bm!==false?`<label style="display:block;margin-top:8px;color:var(--stc)"><input type="checkbox" id="nbm" ${n._bm??(n.topic&&STY.all.some(x=>x.id===n.topic&&!x.del))?'checked':''}> להעלות לבית המדרש</label>`:''}
   <div class="row" style="margin-top:8px"><button class="btn p" type="button" id="nok">${ico('save')} סגירה ושמירה</button><button class="btn" type="button" id="ndel">מחיקה</button></div>`,
   async()=>{const bm=$('#nbm'),up=bm&&bm.checked;n.note=$('#nt').value.trim();n.tags=$('#ntag').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);n.color=color;await upsert(p,n);if(n.note)toast('נשמר');if(bm){delete n._bm;setTimeout(()=>STY.fromNote(p,n,up),0);}});
  $('#pn').querySelectorAll('[data-nc]').forEach(b=>b.onclick=()=>{color=+b.dataset.nc;$('#pn').querySelectorAll('[data-nc]').forEach(x=>x.style.outline=+x.dataset.nc===color&&color?'3px solid var(--pri2)':'');});
- $('#pn').querySelectorAll('[data-tg]').forEach(c=>c.onclick=()=>{const v=$('#ntag').value.split(',').map(s=>s.trim()).filter(Boolean);if(!v.includes(c.dataset.tg))v.push(c.dataset.tg);$('#ntag').value=v.join(', ');});
+ if(S.autoType!==false){const ta=$('#nt');ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length);}
+ allTags().then(tags=>{const box=$('#ntags');if(!box)return;box.innerHTML=tags.map(t=>`<span class="chip" data-tg="${esc(t)}">${esc(t)}</span>`).join('');box.querySelectorAll('[data-tg]').forEach(c=>c.onclick=()=>{const v=$('#ntag').value.split(',').map(s=>s.trim()).filter(Boolean);if(!v.includes(c.dataset.tg))v.push(c.dataset.tg);$('#ntag').value=v.join(', ');});});
  n.links=n.links||[];const drawL=()=>{$('#nlks').innerHTML=n.links.map((l,k)=>`<span class="lchip" data-ins="${k}">${ico('link')}[${k+1}] ${esc(l.label)}<b data-rm="${k}">✕</b></span>`).join('');};drawL();
  $('#nlks').onclick=e=>{const ta=$('#nt'),rm=e.target.closest('[data-rm]');if(rm){const k=+rm.dataset.rm;n.links.splice(k,1);ta.value=ta.value.replace(/\[\[(\d+)\]\]/g,(m,x)=>{x=+x;return x===k+1?'':x>k+1?`[[${x-1}]]`:m;});drawL();return;}
   const c=e.target.closest('[data-ins]');if(c){ta.setRangeText(`[[${+c.dataset.ins+1}]]`,ta.selectionStart,ta.selectionEnd,'end');ta.focus();}};
@@ -639,7 +648,7 @@ async function showComm(p,i){const lk=p.links.get(i)||[];
  if(dk.length>1)h+=`<div class="cchips"><button type="button" class="chip" data-cf="">הכל</button>${dk.map(k=>`<button type="button" class="chip" data-cf="${esc(titleFromPath(k))}">${esc(short(k))}</button>`).join('')}</div>`;if(!dk.length)h+='<div class="mut" style="margin-bottom:8px">אין מפרשים ישירים לשורה זו.</div>';
  for(const k of dk)h+=await commGroup(k,dir[k]);
  /* שאר הקישורים: מקופלים, ונטענים רק כשפותחים */
- if(no)h+=`<details id="cmo"${S.allLinks?' open':''}><summary>קישורים נוספים (${no})</summary><div id="cmob"></div></details>`;
+ if(no)h+=`<details id="cmo"><summary>קישורים נוספים (${no})</summary><div id="cmob"></div></details>`;
  const C=CD.show(p,i,h);
  const filter=name=>{if(!dk.some(k=>titleFromPath(k)===name))name='';C.querySelectorAll('[data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf===name));
   C.querySelectorAll('.cg').forEach(g=>{if(!g.closest('#cmo'))g.hidden=!!name&&g.dataset.cg!==name;});};
@@ -826,10 +835,12 @@ async function dlBook(p){const it=CAT&&catGet(p);if(!it)throw new Error('הספ�
  else{const root=ROOTS[it[2]];const r=await fetch(rawURL(root+'/'+p));if(!r.ok)throw new Error('הורדת הספר נכשלה ('+r.status+')');text=await r.text();src=root;
   /* קובץ קישורים למפרשים, אם קיים: <מקור>/links/<שם הספר>_links.json */
   lurl=rawURL(root.split('/')[0]+'/links/'+titleFromPath(p)+'_links.json');}
+ let links=null;
+ if(lurl){const lr=await fetch(lurl);
+  if(lr.ok){const arr=await lr.json();links=(Array.isArray(arr)?arr:[]).map(x=>({i1:(+x.line_index_1)-1,i2:(+x.line_index_2)-1,path2:String(x.path_2||''),ref:x.heRef_2||x.ref_2||'',type:x['Conection Type']||x.connection_type||''})).filter(x=>x.i1>=0&&x.path2);}
+  else if(lr.status!==404)throw new Error('הורדת הקישורים נכשלה ('+lr.status+')');}
  await saveBook({id:p,title:titleFromPath(p),folder:p.split('/').slice(0,-1).join('/'),text,src});
- if(lurl)try{const lr=await fetch(lurl);
-  if(lr.ok){const arr=await lr.json();const items=(Array.isArray(arr)?arr:[]).map(x=>({i1:(+x.line_index_1)-1,i2:(+x.line_index_2)-1,path2:String(x.path_2||''),ref:x.heRef_2||x.ref_2||'',type:x['Conection Type']||x.connection_type||''})).filter(x=>x.i1>=0&&x.path2);
-   await dput('links',{id:p,items});}}catch(_){}}
+ if(links)await dput('links',{id:p,items:links});}
 let dlPath='';
 const isExcl=p=>(S.excl||[]).some(x=>p===x||p.startsWith(x+'/'));
 async function renderDL(){const v=$('#v-dl');if(!CAT)CAT=await kvGet('catalog');const have=new Set(META.map(m=>m.id));
@@ -948,7 +959,7 @@ async function renderSet(){let est='',per='';if(navigator.storage?.estimate){con
   <label style="display:block;margin-top:8px">מהירות: <b id="strv">${S.ttsRate}</b><input type="range" id="str" min="0.6" max="1.6" step="0.1" value="${S.ttsRate}" style="width:100%"></label>
   <div class="row" style="margin-top:6px"><button class="btn" type="button" id="stt">בדיקת קול</button></div>
   <label style="display:block;margin-top:10px"><input type="checkbox" id="svc" ${S.voice?'checked':''} ${VOICE.ok?'':'disabled'}> פקודות קוליות 🎤 ${VOICE.ok?'':'(לא נתמך בדפדפן הזה)'}</label>
-  <div class="mut" style="margin-top:4px">פקודות: פתח [שם ספר] · חפש [מילים] · חפש בהערות [מילים] · כתוב הערה · סגור הערה · הקרא · עצור · פרק הבא · פרק קודם · סגור. זיהוי הדיבור תלוי בדפדפן, ובחלק מהמכשירים צריך בשבילו רשת.</div></div>
+  <label style="display:block;margin-top:8px"><input type="checkbox" id="satype" ${S.autoType!==false?'checked':''}> סמן כתיבה מיד בפתיחת הערה</label><div class="mut" style="margin-top:4px">סגירה ושמירה: הקשה בשלוש אצבעות, או Ctrl/⌘+Enter. פקודות: פתח [שם ספר] · חפש [מילים] · חפש בהערות [מילים] · כתוב הערה · סגור הערה · הקרא · עצור · פרק הבא · פרק קודם · סגור. זיהוי הדיבור תלוי בדפדפן, ובחלק מהמכשירים צריך בשבילו רשת.</div></div>
  <div class="card"><b>קיצורי מקלדת</b><label style="display:block;margin-top:8px"><input type="checkbox" id="skon" ${S.keys?'checked':''}> להפעיל קיצורי מקש אחד (במחשב, ובאייפד עם מקלדת)</label>
   <div class="mut" style="margin:4px 0">לא פועלים בזמן כתיבה בתיבת טקסט, ולכן לא יתערבבו עם הקלדה. עובדים גם כשהמקלדת בעברית.</div><div id="skl"></div>
   <div class="row" style="margin-top:6px"><button class="btn" type="button" id="skd">ברירת מחדל</button></div></div>
@@ -989,24 +1000,38 @@ const TTS={p:null,i:0,on:false,
   fill();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fill;
   sel.onchange=()=>{S.ttsVoice=sel.value;saveS();};$('#stts').onchange=e=>{S.tts=e.target.checked;saveS();if(!S.tts)this.stop();this.apply();};
   $('#str').oninput=e=>{S.ttsRate=+e.target.value;$('#strv').textContent=S.ttsRate;saveS();};
-  $('#stt').onclick=()=>{if(!window.speechSynthesis)return toast('אין הקראה בדפדפן הזה');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('בראשית ברא אלהים את השמים ואת הארץ');const v=this.voice();if(v){u.voice=v;u.lang=v.lang;}else u.lang='he-IL';u.rate=+S.ttsRate||1;speechSynthesis.speak(u);};
+  $('#satype').onchange=e=>{S.autoType=e.target.checked;saveS();};$('#stt').onclick=()=>{if(!window.speechSynthesis)return toast('אין הקראה בדפדפן הזה');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('בראשית ברא אלהים את השמים ואת הארץ');const v=this.voice();if(v){u.voice=v;u.lang=v.lang;}else u.lang='he-IL';u.rate=+S.ttsRate||1;speechSynthesis.speak(u);};
   $('#svc').onchange=e=>{S.voice=e.target.checked;saveS();VOICE.apply();};}};
 /* ========== פקודות קוליות (נטען רק אם הופעל בהגדרות) ========== */
 const VOICE={ok:!!(window.SpeechRecognition||window.webkitSpeechRecognition),r:null,on:false,dict:false,
  apply(){$('#micb').hidden=!(S.voice&&this.ok);document.body.classList.toggle('voice',!!(S.voice&&this.ok));if(!S.voice)this.stop();},
  toggle(){this.on?this.stop():this.start();},
- start(){if(!this.ok)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;const r=this.r=new R();r.lang='he-IL';r.continuous=true;r.interimResults=false;
-  r.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)if(e.results[k].isFinal)this.cmd(e.results[k][0].transcript.trim());};
-  r.onerror=e=>{if(e.error==='network')toast('זיהוי הדיבור צריך רשת במכשיר הזה',3000);else if(e.error==='not-allowed')toast('צריך לאשר גישה למיקרופון',3000);};
-  r.onend=()=>{if(this.on)try{r.start();}catch(_){}};this.on=true;$('#micb').classList.add('on');try{r.start();toast('מקשיב… אמור פקודה');}catch(_){}},
- stop(){this.on=false;this.dict=false;if(this.r)try{this.r.stop();}catch(_){}$('#micb')&&$('#micb').classList.remove('on');},
+ start(){if(!this.ok)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;this.on=true;$('#micb').classList.add('on');toast('מקשיב… אמור פקודה');
+  const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const listen=()=>{if(!this.on)return;const r=this.r=new R();r.lang='he-IL';r.continuous=!apple;r.interimResults=true;r.maxAlternatives=3;
+   let pend='',timer=0,done=new Set();
+   const send=t=>{clearTimeout(timer);pend='';if(t.trim())this.cmd(t.trim());};
+   r.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++){const res=e.results[k];if(done.has(k))continue;
+     const alt=[...res].map(a=>a.transcript.trim()),t=alt.find(a=>/^(פתח|חפש|כתוב|סגור|שמור|פרק|הקרא|עצור)/.test(a))||alt[0];
+     clearTimeout(timer);
+     if(res.isFinal){done.add(k);send(t);}else{pend=t;timer=setTimeout(()=>{done.add(k);send(pend);try{r.stop();}catch(_){}},1500);}}};
+   r.onerror=e=>{if(e.error==='network')toast('זיהוי הדיבור צריך רשת במכשיר הזה',3000);else if(e.error==='not-allowed'||e.error==='service-not-allowed'){this.stop();toast('צריך לאשר מיקרופון והכתבה בהגדרות המכשיר',4000);}};
+   r.onend=()=>{if(pend)send(pend);if(this.on)setTimeout(listen,250);};
+   try{r.start();}catch(_){}};
+  listen();},
+ stop(){this.on=false;this.dict=false;this.wait=false;if(this.r)try{this.r.stop();}catch(_){}$('#micb')&&$('#micb').classList.remove('on');},
  async cmd(t){const s=t.replace(/[.,!?]/g,'').trim();const p=ACT&&ACT.book?ACT:P1;let m;
-  if(this.dict){if(/^סגור(י)?( את)? (ה)?הערה$|^סיום הערה$/.test(s)){this.dict=false;await closeP();toast('ההערה נשמרה');return;}const ta=$('#nt');if(ta){ta.value=(ta.value?ta.value+' ':'')+t;ta.dispatchEvent(new Event('input'));}return;}
+  const a=document.activeElement,field=$('#nt')||(a&&a.matches('textarea,input[type=text],input[type=search]')?a:null);
+  const put=()=>{const pos=field.selectionStart??field.value.length;field.setRangeText((pos&&!/\s$/.test(field.value.slice(0,pos))?' ':'')+t,pos,field.selectionEnd??pos,'end');field.dispatchEvent(new Event('input',{bubbles:true}));};
+  if($('#nt')&&$('#ov').classList.contains('on')){if(/^(סגור|שמור)( את)?( ה?הערה)?$|^סיום הערה$/.test(s)){this.dict=false;await closeP();toast('ההערה נשמרה');}else put();return;}
+  if(/^(פתח|פתחי|תפתח)( (את )?ה?ספר)?$/.test(s)){this.wait=true;toast('איזה ספר?',4000);return;}
+  if(this.wait){this.wait=false;return this.cmd('פתח '+s);}
+  if(field&&!/^(פתח|חפש|סגור|כתוב|הקרא|עצור|פרק)/.test(s)){put();return;}
   if(m=/^(?:פתח|פתחי|תפתח)\s+(?:את\s+)?(?:ה?ספר\s+)?(.+)$/.exec(s)){const ref=await findRef(m[1]);if(ref){openBook(ref.m.id,ref.line,true);return;}
    const q=norm(m[1]);const b=META.map(x=>({x,n:norm(x.title)})).filter(o=>o.n.includes(q)||q.includes(o.n)).sort((a,b)=>Math.abs(a.n.length-q.length)-Math.abs(b.n.length-q.length))[0];if(b)openBook(b.x.id);else toast('לא נמצא ספר: '+m[1]);return;}
   if(m=/^(?:חפש|חפשי|תחפש)\s+בהערות(?:\s+(.+))?$/.exec(s)){notesSearch(m[1]||'');return;}
   if(m=/^(?:חפש|חפשי|תחפש)\s+(.+)$/.exec(s)){show('v-search');renderSearch();$('#gq').value=m[1];gSearch();return;}
-  if(/^(?:כתוב|כתבי|תכתוב|הוסף|הוסיפי)\s+הערה$/.test(s)){if(!p.book)return toast('אין ספר פתוח');openNoteFor(p,p.curLine());this.dict=true;toast('מכתיב… בסוף אמור "סגור הערה"',3000);return;}
+  if(/^(?:כתוב|כתבי|תכתוב|הוסף|הוסיפי)\s+הערה$/.test(s)){if(!p.book)return toast('אין ספר פתוח');openNoteFor(p,p.curLine());toast('מכתיב… בסוף אמור "סגור הערה"',3000);return;}
   if(/^(?:סגור|סגרי)( הערה| חלון)?$/.test(s)){await closeP();return;}
   if(/^(?:הקרא|הקריאי|תקריא|קרא|קראי)$/.test(s)){TTS.start(p);return;}
   if(/^(?:עצור|עצרי|הפסק|הפסיקי|די)$/.test(s)){TTS.stop();return;}
