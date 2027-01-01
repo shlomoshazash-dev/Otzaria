@@ -1,5 +1,5 @@
 /* אוצריא שלי - שומר את האפליקציה במכשיר כדי שתיפתח גם בלי רשת. קוד פתוח, MIT */
-const C='otz-v16';
+const C='otz-v17';
 const F=['./','./index.html','./import.html','./manifest.webmanifest','./icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
